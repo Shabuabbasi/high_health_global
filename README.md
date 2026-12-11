@@ -1,30 +1,74 @@
 # High Health Global
 
-The High Health Global website is a single-page company site built with Next.js App Router, TypeScript, Tailwind CSS, and Framer Motion.
+B2B website for a surgical and dental instruments manufacturer and exporter. It is quotation-led: there is no pricing or checkout. Buyers build an RFQ basket and submit one consolidated enquiry.
+
+Stack: Next.js 16 (App Router), React 19, Tailwind 4, Prisma 6 + SQLite, Zod, Resend, jose + bcryptjs, sharp.
 
 ## Run locally
 
-Requires Node.js and npm.
-
 ```bash
-npm ci
+npm install
+cp .env.example .env        # then edit values (see below)
+npm run db:migrate          # creates prisma/dev.db
+npm run db:seed             # 30 placeholder products, settings, first admin
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+- Site: http://localhost:3000
+- Admin: http://localhost:3000/admin (uses `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`, created by the seed)
 
-## Production build
+Admin passwords must be 12+ characters with upper, lower, digit and symbol. Change the seeded password after first login (`/admin/account`).
 
-```bash
-npm run build
-npm run start
-```
+## Environment variables
 
-## Deploy to Vercel
+See `.env.example`. Key ones:
 
-1. Push this repository to GitHub.
-2. In Vercel, choose **Add New → Project** and import `Shabuabbasi/high_health_global`.
-3. Keep the project root as the repository root and allow Vercel to detect Next.js and the npm build settings.
-4. No environment variables are currently required. Select **Deploy**.
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Prisma connection string (SQLite by default) |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URL for sitemap, metadata, JSON-LD |
+| `SESSION_SECRET` | 32+ random chars; signs admin sessions |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seeded super admin |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `RFQ_TO_EMAIL` | RFQ emails (sales notification + buyer confirmation). Without a key, enquiries are stored and flagged `SKIPPED`. |
+| `NEXT_PUBLIC_GA_ID` | GA4 measurement ID (optional) |
+| `NEXT_PUBLIC_GSC_VERIFICATION` | Search Console verification token (optional) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile CAPTCHA (optional; honeypot, time trap and rate limit are always on) |
 
-Vercel will build the project on pushes to the connected production branch and create preview deployments for other branches and pull requests.
+Resend requires a verified sending domain (SPF and DKIM records) before `EMAIL_FROM` on your domain will deliver.
+
+## Content management
+
+Everything is managed at `/admin`:
+
+- **Products**: create, edit, duplicate, publish/unpublish, feature, reorder, upload images (converted to WebP). Specifications are only shown publicly when "specs verified" is ticked; otherwise the PDP shows "Available on request".
+- **Categories**: departments and sub-categories.
+- **Downloads**: catalogue PDFs and documents.
+- **Page content**: editable copy and meta tags for each page.
+- **Settings**: contact details, WhatsApp, banner and other site-wide values.
+- **RFQ inbox**: view enquiries, change status, download attachments (private).
+- **Users**: roles Super Admin, Editor, Sales.
+
+All seeded products are placeholders (`HHG-SI-001..020`, `HHG-DI-001..010`) with no verified specs. Replace with real data before launch. Product images are illustrative SVG graphics until real photography is uploaded.
+
+## Compliance rules built in
+
+No ISO/CE/FDA badges, invented metrics, testimonials or stock photos presented as company facilities. Add certifications only after documents are verified.
+
+## Deployment notes
+
+- **Database**: for production use Postgres. Change `provider` in `prisma/schema.prisma` to `postgresql`, set `DATABASE_URL`, then run `npx prisma migrate dev` once to produce Postgres migrations and `npm run db:deploy` on deploy.
+- **File storage**: uploads are written to `./storage` (private RFQ files in `storage/rfq`, public images in `storage/public`, served via `/uploads/*`). This needs a persistent disk (VPS, Docker volume). On serverless hosts such as Vercel the filesystem is ephemeral, so move storage to S3/R2 by implementing the `lib/storage.ts` interface.
+- **Upload size**: RFQ attachments are limited to 10 MB per file. Vercel serverless functions cap request bodies at 4.5 MB, so large attachments need a direct-to-storage upload or a self-hosted Node server.
+- **Backups**: `npm run backup` copies the database and `storage/` to `backups/<timestamp>` and keeps the latest 8. Schedule weekly (cron / Task Scheduler) and copy off-server.
+- **Security**: CSP and security headers are set in `next.config.ts`; admin routes are gated by `proxy.ts` and re-checked in every page and server action. Login attempts are throttled. The throttle is in memory, so use a shared store if you run multiple instances.
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run lint` | ESLint |
+| `npm run db:migrate` / `db:deploy` | Prisma migrations |
+| `npm run db:seed` | Seed data |
+| `npm run db:studio` | Prisma Studio |
+| `npm run backup` | Database + uploads backup |

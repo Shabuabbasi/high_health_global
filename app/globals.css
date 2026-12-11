@@ -1,186 +1,132 @@
 @import "tailwindcss";
 
-/* ============================================================
-   60–30–10 COLOUR SYSTEM DESIGN TOKENS
-   Sky   (60%) – calm, clean, spacious backgrounds
-   Ocean (30%) – structure, navigation, containers, hierarchy
-   Coral (10%) – CTAs, accents, active states, highlights
-   ============================================================ */
-@theme inline {
-  /* Sky palette – 60% primary/base */
-  --color-sky-50:   #f0f8fb;
-  --color-sky-100:  #dff0f7;
-  --color-sky-200:  #bde2ef;
-  --color-sky-300:  #8ecde4;
-  --color-sky-400:  #59b5d6;
-  --color-sky-500:  #349dbd;
-  --color-sky-600:  #2880a0;
-  --color-sky-700:  #206882;
+/* High Health Global design tokens.
+   Navy #0B2850 / Teal #12A9BE / White / Light grey #F3F6F9 */
+@theme {
+  --color-navy: #0b2850;
+  --color-navy-900: #071c3a;
+  --color-navy-800: #0b2850;
+  --color-navy-700: #163a6b;
+  --color-navy-600: #284f85;
+  --color-navy-100: #dbe4f0;
+  --color-navy-50: #eef2f8;
 
-  /* Ocean palette – 30% secondary/supporting */
-  --color-ocean-900: #0d2d3f;
-  --color-ocean-800: #143d55;
-  --color-ocean-700: #1b4f6e;
-  --color-ocean-600: #246087;
-  --color-ocean-500: #2e739e;
-  --color-ocean-400: #4188b2;
-  --color-ocean-300: #6aaac8;
-  --color-ocean-200: #9fcbdb;
-  --color-ocean-100: #d0e8f0;
-  --color-ocean-50:  #eaf4f9;
+  --color-teal: #12a9be;
+  --color-teal-700: #0b7a8a;
+  --color-teal-600: #0e8ea1;
+  --color-teal-100: #d3f0f4;
+  --color-teal-50: #ebf8fa;
 
-  /* Coral palette – 10% accent */
-  --color-coral-700: #b03b1e;
-  --color-coral-600: #cc4a28;
-  --color-coral-500: #e05c35;
-  --color-coral-400: #e8734a;
-  --color-coral-300: #f09070;
-  --color-coral-200: #f7bda6;
-  --color-coral-100: #fce4d8;
-  --color-coral-50:  #fef5f1;
+  --color-surface: #f3f6f9;
+  --color-line: #dce3ea;
+  --color-ink: #0b2850;
+  --color-muted: #475569;
 
-  --font-sans: var(--font-poppins), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-danger: #b42318;
+  --color-danger-50: #fef3f2;
+  --color-ok: #067647;
+  --color-ok-50: #ecfdf3;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+
+  --breakpoint-xs: 30rem;
 }
 
-:root {
-  /* Sky – backgrounds & surfaces (60%) */
-  --sky:         #f0f8fb;
-  --sky-mid:     #dff0f7;
-  --sky-dark:    #bde2ef;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
 
-  /* Ocean – navigation, cards, containers (30%) */
-  --ocean:       #1b4f6e;
-  --ocean-light: #2e739e;
-  --ocean-dark:  #0d2d3f;
+  body {
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-  /* Coral – CTAs, accents, interactive (10%) */
-  --coral:       #e05c35;
-  --coral-hover: #cc4a28;
-  --coral-light: #e8734a;
-}
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-navy);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
 
-html {
-  font-family: var(--font-poppins), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  scroll-behavior: smooth;
-}
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+  }
 
-body {
-  font-family: var(--font-poppins), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
+  ::selection {
+    background: var(--color-teal-100);
+    color: var(--color-navy);
+  }
 
-/* ============================================================
-   GLASS CARD UTILITIES (updated for Ocean/Sky palette)
-   ============================================================ */
-.glass-panel {
-  background: rgba(240, 248, 251, 0.70);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(189, 226, 239, 0.60);
-  box-shadow: 0 10px 30px -5px rgba(27, 79, 110, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
-}
-
-.glass-panel-hover {
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.glass-panel-hover:hover {
-  transform: translateY(-6px);
-  background: rgba(255, 255, 255, 0.90);
-  box-shadow: 0 24px 45px -10px rgba(27, 79, 110, 0.18), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
-  border-color: rgba(158, 203, 219, 0.80);
-}
-
-/* ============================================================
-   OCEAN CARD UTILITY  (dark, structured container)
-   ============================================================ */
-.ocean-card {
-  background: linear-gradient(135deg, #143d55 0%, #1b4f6e 100%);
-  border: 1px solid rgba(107, 170, 200, 0.20);
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    * {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
 }
 
-/* ============================================================
-   CORAL BUTTON UTILITIES
-   ============================================================ */
-.btn-coral {
-  background: #e05c35;
-  color: #ffffff;
-  box-shadow: 0 6px 20px -4px rgba(224, 92, 53, 0.45);
-  transition: all 0.25s ease;
-}
-.btn-coral:hover {
-  background: #cc4a28;
-  box-shadow: 0 10px 28px -4px rgba(224, 92, 53, 0.55);
-  transform: translateY(-1px);
-}
-.btn-coral:active {
-  transform: translateY(0);
+@layer components {
+  .sku {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .eyebrow {
+    color: var(--color-teal-700);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .prose-hhg p {
+    color: var(--color-muted);
+    margin-top: 1rem;
+  }
+  .prose-hhg h2 {
+    margin-top: 2.5rem;
+    font-size: 1.5rem;
+  }
+  .prose-hhg h3 {
+    margin-top: 1.75rem;
+    font-size: 1.125rem;
+  }
+  .prose-hhg ul {
+    margin-top: 1rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+    color: var(--color-muted);
+  }
+  .prose-hhg li {
+    margin-top: 0.4rem;
+  }
 }
 
-/* ============================================================
-   HEARTBEAT / PULSE ANIMATIONS
-   ============================================================ */
-
-/* SVG ECG line draw animation */
-@keyframes ecg-draw {
-  0%   { stroke-dashoffset: 220; }
-  60%  { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: 0; }
-}
-
-/* Heart pulse scale */
-@keyframes heart-pulse {
-  0%, 100% { transform: scale(1); }
-  14%       { transform: scale(1.3); }
-  28%       { transform: scale(1); }
-  42%       { transform: scale(1.18); }
-  56%       { transform: scale(1); }
-}
-
-/* Soft outer glow ring */
-@keyframes ping-soft {
-  0%   { transform: scale(1);   opacity: 0.60; }
-  70%  { transform: scale(2.2); opacity: 0;    }
-  100% { transform: scale(2.2); opacity: 0;    }
-}
-
-/* Dot blink */
-@keyframes dot-blink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.25; }
-}
-
-.animate-ecg-draw {
-  stroke-dasharray: 220;
-  stroke-dashoffset: 220;
-  animation: ecg-draw 2.4s ease-out infinite;
-}
-
-.animate-heart-pulse {
-  animation: heart-pulse 1.5s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.animate-ping-soft {
-  animation: ping-soft 2s ease-out infinite;
-}
-
-.animate-dot-blink {
-  animation: dot-blink 1.2s ease-in-out infinite;
-}
-
-/* ============================================================
-   CUSTOM SCROLLBAR (Ocean / Sky tones)
-   ============================================================ */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #eaf4f9;
-}
-::-webkit-scrollbar-thumb {
-  background: #9fcbdb;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #2e739e;
+/* Print / Save spec sheet view */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  @page {
+    margin: 16mm;
+  }
 }

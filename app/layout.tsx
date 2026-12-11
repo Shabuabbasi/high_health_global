@@ -1,32 +1,39 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { Analytics } from "@/components/analytics";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "High Health Global | Certified Medical Equipment & Surgical Export | Pakistan",
-  description:
-    "High Health Global is Pakistan's premier international medical equipment exporter, headquartered in Rawalpindi. Supplying ISO 13485 & CE certified surgical instruments, OR equipment, hospital furniture, and ICU systems to 40+ countries.",
-  keywords: [
-    "High Health Global",
-    "Pakistan medical equipment export",
-    "surgical instruments exporter Pakistan",
-    "hospital furniture manufacturer Rawalpindi",
-    "operating room equipment export",
-    "ISO 13485 medical devices Pakistan",
-    "medical tender supplier",
-    "CE certified surgical instruments",
-    "Rawalpindi medical export",
-  ],
-  icons: {
-    icon: "/shield.png",
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: `${SITE.descriptor} | ${SITE.name}`,
+    template: `%s | ${SITE.name}`,
   },
+  description:
+    "High Health Global manufactures and exports surgical and dental instruments for importers, distributors, OEM brands and hospitals.",
+  applicationName: SITE.name,
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    title: `${SITE.descriptor} | ${SITE.name}`,
+    description: SITE.tagline,
+  },
+  verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
+    : undefined,
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0B2850",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -35,9 +42,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${poppins.variable} scroll-smooth`}>
-      <body className="min-h-screen bg-gradient-to-b from-[#f0f8fb] via-[#eaf4f9] to-[#dff0f7] text-slate-800 antialiased selection:bg-[#1b4f6e]/20 selection:text-[#1b4f6e]">
+    <html lang="en" className={jakarta.variable}>
+      <body className="min-h-dvh antialiased">
         {children}
+        <Analytics />
       </body>
     </html>
   );

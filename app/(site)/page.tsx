@@ -1,0 +1,401 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Boxes,
+  ClipboardCheck,
+  Factory,
+  Handshake,
+  Layers,
+  PackageCheck,
+  Ruler,
+  ScanSearch,
+  Stamp,
+  Tag,
+  Workflow,
+} from "lucide-react";
+import {
+  Container,
+  Section,
+  SectionHeading,
+} from "@/components/ui/layout";
+import { ButtonLink } from "@/components/ui/button";
+import { ProductCard } from "@/components/catalogue/product-card";
+import { InstrumentArt } from "@/components/catalogue/instrument-art";
+import { JsonLd } from "@/components/json-ld";
+import {
+  getContent,
+  getDepartments,
+  getFeaturedProducts,
+  getSettings,
+} from "@/lib/data";
+import {
+  BUYER_CTA,
+  PROCESS_STEPS,
+  QA_STEPS,
+  SAMPLING_FOOTNOTE,
+  SITE,
+} from "@/lib/site";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getContent();
+  return {
+    title: { absolute: c["meta.home.title"] },
+    description: c["meta.home.description"],
+    alternates: { canonical: "/" },
+  };
+}
+
+const pathways = [
+  {
+    type: "IMPORTER",
+    who: "Importers",
+    need: "Product range, specifications and export documentation",
+  },
+  {
+    type: "DISTRIBUTOR",
+    who: "Distributors",
+    need: "Repeat supply, catalogue breadth, private label and packaging",
+  },
+  {
+    type: "OEM_BRAND",
+    who: "Medical brands / OEM",
+    need: "Custom specifications, laser marking and custom packaging",
+  },
+  {
+    type: "HOSPITAL_CLINIC",
+    who: "Hospitals & clinics",
+    need: "Instrument details, procedural sets and order quantities",
+  },
+] as const;
+
+const oemItems = [
+  { icon: Stamp, title: "Laser marking", text: "Your logo and part references marked on instruments." },
+  { icon: Layers, title: "Custom finishes", text: "Finish options agreed against samples before production." },
+  { icon: Boxes, title: "Bespoke instrument sets", text: "Procedural sets assembled to your instrument list." },
+  { icon: PackageCheck, title: "Export packaging", text: "Private-label packaging and labelling for shipment." },
+] as const;
+
+const whyItems = [
+  { icon: Tag, title: "Article-code traceability", text: "Each instrument carries a unique article code that stays the same from catalogue to quotation to order documents." },
+  { icon: Ruler, title: "Flexible order quantities", text: "Minimum order quantities are agreed per enquiry rather than fixed across the catalogue." },
+  { icon: Handshake, title: "Responsive export coordination", text: "One team coordinates quotation, sampling, inspection and dispatch documentation." },
+] as const;
+
+export default async function HomePage() {
+  const [c, departments, featured, settings] = await Promise.all([
+    getContent(),
+    getDepartments(),
+    getFeaturedProducts(8),
+    getSettings(),
+  ]);
+
+  return (
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: SITE.name,
+          url: SITE.url,
+          description: SITE.descriptor,
+          ...(settings.salesEmail ? { email: settings.salesEmail } : {}),
+          ...(settings.phone ? { telephone: settings.phone } : {}),
+          ...(settings.addressPublished && settings.address
+            ? { address: settings.address }
+            : {}),
+        }}
+      />
+
+      {/* 01 Hero */}
+      <section className="bg-navy text-white">
+        <Container className="grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:py-24">
+          <div>
+            <p className="inline-block rounded-full border border-white/20 px-3 py-1 text-xs font-semibold tracking-wide text-teal uppercase">
+              {c["home.hero.eyebrow"]}
+            </p>
+            <h1 className="mt-5 max-w-2xl text-3xl !text-white sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+              {c["home.hero.headline"]}
+            </h1>
+            <p className="mt-4 text-lg font-medium text-teal">{SITE.tagline}</p>
+            <p className="mt-4 max-w-xl text-base text-navy-100 sm:text-lg">
+              {c["home.hero.subline"]}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink href="/products" size="lg">
+                Explore Catalogue
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </ButtonLink>
+              <ButtonLink href="/rfq" size="lg" variant="inverse">
+                Request a Quotation
+              </ButtonLink>
+            </div>
+          </div>
+          <div aria-hidden="true" className="hidden sm:block">
+            <div className="grid grid-cols-2 gap-3">
+              {(
+                [
+                  "scissors",
+                  "forceps",
+                  "needle-holder",
+                  "extraction",
+                ] as const
+              ).map((k) => (
+                <div
+                  key={k}
+                  className="aspect-square rounded-lg border border-white/10 bg-white p-4"
+                >
+                  <InstrumentArt kind={k} />
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-navy-100/80">
+              Illustrative instrument graphics.
+            </p>
+          </div>
+        </Container>
+      </section>
+
+      {/* 02 Company overview */}
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+          <SectionHeading
+            eyebrow="Company overview"
+            title="An export-focused manufacturer with a hybrid production model"
+            lead={c["home.overview.body"]}
+          />
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {pathways.map((p) => (
+              <li key={p.type}>
+                <Link
+                  href={`/rfq?type=${p.type}`}
+                  className="group flex h-full flex-col rounded-lg border border-line p-4 transition-colors hover:border-navy/40 hover:bg-surface"
+                >
+                  <span className="font-semibold text-navy">{p.who}</span>
+                  <span className="mt-1 text-sm text-muted">{p.need}</span>
+                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-teal-700">
+                    {BUYER_CTA[p.type].cta}
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      {/* 03 Product departments */}
+      <Section tone="grey">
+        <SectionHeading
+          eyebrow="Product departments"
+          title="Two departments, one organised catalogue"
+        />
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {departments.map((d) => (
+            <Link
+              key={d.id}
+              href={`/products/${d.slug}`}
+              className="group flex flex-col rounded-lg border border-line bg-white p-6 transition-colors hover:border-navy/40 sm:p-8"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <h3 className="text-xl">{d.name}</h3>
+                <span className="sku rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700">
+                  {d._count.products} products
+                </span>
+              </div>
+              <p className="mt-3 text-muted">{d.description}</p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {d.categories.map((cat) => (
+                  <li
+                    key={cat.id}
+                    className="rounded-md bg-surface px-2.5 py-1 text-xs font-medium text-navy"
+                  >
+                    {cat.name}
+                  </li>
+                ))}
+              </ul>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy group-hover:text-teal-700">
+                Browse {d.name.toLowerCase()}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      {/* 04 Featured products */}
+      <Section>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            eyebrow="Featured instruments"
+            title="From the launch catalogue"
+            lead="Add instruments to your RFQ basket and request a single consolidated quotation."
+          />
+          <ButtonLink href="/products" variant="outline">
+            View full catalogue
+          </ButtonLink>
+        </div>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {featured.map((p, i) => (
+            <ProductCard key={p.id} product={p} priority={i < 4} />
+          ))}
+        </div>
+      </Section>
+
+      {/* 05 Manufacturing model */}
+      <Section tone="grey">
+        <SectionHeading
+          eyebrow="Manufacturing model"
+          title="In-house production and verified partner manufacturing"
+          lead="We keep the two clearly separate, so you know who performs each stage."
+        />
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <div className="rounded-lg border border-line bg-white p-6 sm:p-8">
+            <Factory className="h-7 w-7 text-teal-700" aria-hidden="true" />
+            <h3 className="mt-4 text-xl">In-house</h3>
+            <p className="mt-3 text-muted">{c["manufacturing.inhouse"]}</p>
+          </div>
+          <div className="rounded-lg border border-line bg-white p-6 sm:p-8">
+            <Workflow className="h-7 w-7 text-teal-700" aria-hidden="true" />
+            <h3 className="mt-4 text-xl">Verified partners</h3>
+            <p className="mt-3 text-muted">{c["manufacturing.partners"]}</p>
+          </div>
+        </div>
+        <Link
+          href="/manufacturing"
+          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-teal-700"
+        >
+          Read the manufacturing overview
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </Section>
+
+      {/* 06 Quality assurance */}
+      <Section>
+        <SectionHeading
+          eyebrow="Quality assurance"
+          title="Inspection from material to shipment"
+          lead="Five defined checkpoints between raw material and dispatch."
+        />
+        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {QA_STEPS.map((s, i) => (
+            <li
+              key={s.title}
+              className="rounded-lg border border-line p-5"
+            >
+              <span className="sku inline-flex h-8 w-8 items-center justify-center rounded-md bg-navy text-sm font-bold text-white">
+                {i + 1}
+              </span>
+              <h3 className="mt-4 text-base">{s.title}</h3>
+              <p className="mt-2 text-sm text-muted">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <Link
+          href="/quality"
+          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-teal-700"
+        >
+          See the QA process
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </Section>
+
+      {/* 07 OEM & private label */}
+      <Section tone="grey">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            eyebrow="OEM & private label"
+            title="Your specification, your label"
+            lead={c["oem.intro"]}
+          />
+          <ButtonLink href="/oem" variant="outline">
+            OEM &amp; private label details
+          </ButtonLink>
+        </div>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {oemItems.map(({ icon: Icon, title, text }) => (
+            <li
+              key={title}
+              className="rounded-lg border border-line bg-white p-5"
+            >
+              <Icon className="h-6 w-6 text-teal-700" aria-hidden="true" />
+              <h3 className="mt-4 text-base">{title}</h3>
+              <p className="mt-2 text-sm text-muted">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* 08 Why High Health Global */}
+      <Section>
+        <SectionHeading
+          eyebrow="Why High Health Global"
+          title="What you can verify with us"
+        />
+        <ul className="mt-8 grid gap-5 md:grid-cols-3">
+          {whyItems.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="border-t-2 border-teal pt-5">
+              <Icon className="h-6 w-6 text-navy" aria-hidden="true" />
+              <h3 className="mt-3 text-lg">{title}</h3>
+              <p className="mt-2 text-muted">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* 09 Order & export workflow */}
+      <Section tone="grey">
+        <SectionHeading
+          eyebrow="Order & export workflow"
+          title="From enquiry to dispatch"
+        />
+        <ol className="mt-10 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {PROCESS_STEPS.map((s, i) => (
+            <li key={s.title} className="relative">
+              <div className="flex items-center gap-3">
+                <span className="sku inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-teal bg-white text-sm font-bold text-navy">
+                  {i + 1}
+                </span>
+                <span className="hidden h-px flex-1 bg-line lg:block" />
+              </div>
+              <h3 className="mt-3 text-base">
+                {s.title}
+                {"footnote" in s ? <span aria-hidden="true">*</span> : null}
+              </h3>
+              <p className="mt-1 text-sm text-muted">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-8 text-sm text-muted">* {SAMPLING_FOOTNOTE}</p>
+      </Section>
+
+      {/* 10 Final quotation CTA */}
+      <section className="bg-navy py-14 text-white sm:py-20">
+        <Container className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl !text-white sm:text-3xl">
+              Ready to request a quotation?
+            </h2>
+            <p className="mt-3 text-navy-100">
+              Submit your product list through the RFQ basket, or send custom
+              drawings and specifications for an OEM enquiry.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/rfq" size="lg">
+              <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+              Submit an RFQ
+            </ButtonLink>
+            <ButtonLink href="/oem#enquiry" size="lg" variant="inverse">
+              <ScanSearch className="h-5 w-5" aria-hidden="true" />
+              Upload custom specifications
+            </ButtonLink>
+          </div>
+        </Container>
+      </section>
+    </>
+  );
+}

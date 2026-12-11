@@ -1,0 +1,177 @@
+// High Health Global data model.
+// SQLite for local development. To move to Postgres, change `provider` to
+// "postgresql" and set DATABASE_URL; no other schema changes are needed.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  description String     @default("")
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  categories  Category[]
+  products    Product[]
+}
+
+model Category {
+  id           String     @id @default(cuid())
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  slug         String
+  name         String
+  sortOrder    Int        @default(0)
+  isActive     Boolean    @default(true)
+  products     Product[]
+
+  @@unique([departmentId, slug])
+}
+
+model Product {
+  id              String         @id @default(cuid())
+  sku             String         @unique
+  slug            String         @unique
+  title           String
+  summary         String         @default("")
+  description     String         @default("")
+  departmentId    String
+  department      Department     @relation(fields: [departmentId], references: [id])
+  categoryId      String?
+  category        Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  // Technical fields are published only when verified by High Health Global.
+  material        String?
+  finish          String?
+  sizes           String?
+  tipPattern      String?
+  packaging       String?
+  application     String?
+  reusability     String? // REUSABLE | SINGLE_USE | null (unknown)
+  keywords        String         @default("")
+  specsVerified   Boolean        @default(false)
+  isActive        Boolean        @default(true)
+  isFeatured      Boolean        @default(false)
+  sortOrder       Int            @default(0)
+  metaTitle       String?
+  metaDescription String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  images          ProductImage[]
+  downloads       Download[]
+  rfqItems        RfqItem[]
+
+  @@index([departmentId, isActive, sortOrder])
+}
+
+model ProductImage {
+  id            String  @id @default(cuid())
+  productId     String
+  product       Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url           String
+  alt           String  @default("")
+  sortOrder     Int     @default(0)
+  isPlaceholder Boolean @default(false)
+}
+
+model Download {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  kind        String   @default("OTHER") // COMPANY_PROFILE | CATALOGUE | SPEC_SHEET | QUALITY_DOC | OTHER
+  url         String
+  size        Int      @default(0)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Rfq {
+  id                 String          @id @default(cuid())
+  reference          String          @unique
+  kind               String          @default("RFQ") // RFQ | OEM | CONTACT
+  fullName           String
+  company            String
+  email              String
+  country            String
+  buyerType          String
+  incoterm           String?
+  currency           String?
+  customRequirements String?
+  message            String?
+  status             String          @default("NEW") // NEW | IN_PROGRESS | QUOTED | CLOSED
+  ipHash             String?
+  emailStatus        String          @default("PENDING") // PENDING | SENT | FAILED | SKIPPED
+  createdAt          DateTime        @default(now())
+  items              RfqItem[]
+  attachments        RfqAttachment[]
+
+  @@index([createdAt])
+  @@index([ipHash, createdAt])
+}
+
+model RfqItem {
+  id        String   @id @default(cuid())
+  rfqId     String
+  rfq       Rfq      @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sku       String
+  title     String
+  quantity  Int
+  notes     String?
+}
+
+model RfqAttachment {
+  id         String @id @default(cuid())
+  rfqId      String
+  rfq        Rfq    @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  fileName   String
+  storedName String
+  mimeType   String
+  size       Int
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("EDITOR") // SUPER_ADMIN | EDITOR
+  createdAt    DateTime @default(now())
+}
+
+model PageContent {
+  key       String   @id // e.g. "about.intro"
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Banner {
+  id        String  @id @default(cuid())
+  text      String
+  linkLabel String?
+  linkHref  String?
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+model SiteSettings {
+  id                     Int     @id @default(1)
+  salesEmail             String  @default("")
+  phone                  String  @default("")
+  whatsapp               String  @default("")
+  address                String  @default("")
+  addressPublished       Boolean @default(false)
+  mapEmbedUrl            String  @default("")
+  certificationsPublished Boolean @default(false)
+  certificationsNote     String  @default("")
+}

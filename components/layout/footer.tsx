@@ -1,151 +1,121 @@
 import Link from "next/link";
-import { cn } from "@/lib/utils";
-import { Container, Grid, Col, Divider, Stack } from "@/components/layout/container";
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
+import { Container } from "@/components/ui/layout";
+import { getSettings, whatsappLink } from "@/lib/data";
+import { SITE } from "@/lib/site";
 
-/* ─────────────────────────────────────────────────────────────
-   FOOTER COMPONENT — Editorial dark variant
-   ───────────────────────────────────────────────────────────── */
-
-const footerNav = [
+const cols = [
   {
-    heading: "Products",
+    title: "Products",
     links: [
-      { label: "Surgical Instruments",   href: "/products/surgical" },
-      { label: "Diagnostic Equipment",   href: "/products/diagnostic" },
-      { label: "Hospital Furniture",     href: "/products/furniture" },
-      { label: "Sterilization Systems",  href: "/products/sterilization" },
-      { label: "Orthopaedic Implants",   href: "/products/orthopaedic" },
+      { label: "Surgical Instruments", href: "/products/surgical" },
+      { label: "Dental Instruments", href: "/products/dental" },
+      { label: "Full Catalogue", href: "/products" },
+      { label: "RFQ Basket", href: "/rfq" },
     ],
   },
   {
-    heading: "Company",
+    title: "Company",
     links: [
-      { label: "About Us",          href: "/about" },
-      { label: "Our Story",         href: "/about/story" },
-      { label: "Certifications",    href: "/certifications" },
-      { label: "Global Markets",    href: "/markets" },
-      { label: "Careers",           href: "/careers" },
+      { label: "About Us", href: "/about" },
+      { label: "Manufacturing", href: "/manufacturing" },
+      { label: "Quality", href: "/quality" },
+      { label: "OEM & Private Label", href: "/oem" },
     ],
   },
   {
-    heading: "Support",
+    title: "Support",
     links: [
-      { label: "Contact",           href: "/contact" },
-      { label: "Submit Inquiry",    href: "/inquiry" },
-      { label: "Product Catalogue", href: "/catalogue" },
-      { label: "Quality Assurance", href: "/quality" },
-      { label: "Shipping & Export", href: "/shipping" },
+      { label: "Resources", href: "/resources" },
+      { label: "Contact", href: "/contact" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Use", href: "/terms" },
     ],
   },
 ];
 
-export function Footer() {
-  const year = new Date().getFullYear();
+export async function SiteFooter() {
+  const s = await getSettings();
+  const wa = whatsappLink(s.whatsapp);
 
   return (
-    <footer className="bg-forest text-parchment">
-      {/* ── Main footer body ──────────────────────────────── */}
-      <Container className="py-20 md:py-28">
-        <Grid cols={12} className="gap-y-16">
-          {/* Brand column */}
-          <Col span={12} mdSpan={12} lgSpan={4}>
-            <Stack gap="lg">
-              {/* Wordmark */}
-              <div>
-                <p className="font-serif text-[1.6rem] font-normal tracking-[-0.02em] text-parchment leading-tight">
-                  High Health Global
-                </p>
-                <p className="font-sans text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-sage mt-1.5">
-                  Rawalpindi · Pakistan
-                </p>
-              </div>
-
-              {/* Descriptor */}
-              <p className="font-sans text-[0.875rem] leading-relaxed text-parchment/70 max-w-xs">
-                A premier international exporter of certified medical equipment.
-                Precision-engineered for healthcare systems across six continents.
-              </p>
-
-              {/* Certifications row */}
-              <div className="flex flex-wrap gap-3">
-                {["ISO 9001", "ISO 13485", "CE Mark", "FDA Listed"].map((cert) => (
-                  <span
-                    key={cert}
-                    className="inline-flex items-center border border-white/20 px-3 py-1 font-sans text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-sage"
+    <footer className="no-print bg-navy text-navy-100">
+      <Container className="py-14">
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+          <div>
+            <Logo inverse />
+            <p className="mt-4 max-w-sm text-sm text-navy-100">
+              {SITE.descriptor}. {SITE.tagline}
+            </p>
+            <ul className="mt-5 space-y-2 text-sm">
+              {s.salesEmail ? (
+                <li>
+                  <a
+                    href={`mailto:${s.salesEmail}`}
+                    className="inline-flex items-center gap-2 hover:text-white"
                   >
-                    {cert}
-                  </span>
-                ))}
-              </div>
-            </Stack>
-          </Col>
-
-          {/* Nav columns */}
-          {footerNav.map((group) => (
-            <Col key={group.heading} span={12} mdSpan={4} lgSpan={2}>
-              <Stack gap="sm">
-                <p className="font-sans text-[0.6375rem] font-semibold uppercase tracking-[0.16em] text-sage mb-2">
-                  {group.heading}
-                </p>
-                {group.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="font-sans text-[0.875rem] text-parchment/70 hover:text-parchment transition-colors duration-200"
+                    <Mail className="h-4 w-4 text-teal" aria-hidden="true" />
+                    {s.salesEmail}
+                  </a>
+                </li>
+              ) : null}
+              {s.phone ? (
+                <li>
+                  <a
+                    href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}
+                    className="inline-flex items-center gap-2 hover:text-white"
                   >
-                    {link.label}
-                  </Link>
-                ))}
-              </Stack>
-            </Col>
-          ))}
-
-          {/* Contact column */}
-          <Col span={12} mdSpan={4} lgSpan={2}>
-            <Stack gap="sm">
-              <p className="font-sans text-[0.6375rem] font-semibold uppercase tracking-[0.16em] text-sage mb-2">
-                Contact
-              </p>
-              <address className="not-italic font-sans text-[0.875rem] text-parchment/70 leading-relaxed">
-                Office 14, Plaza 2<br />
-                Saddar, Rawalpindi<br />
-                Punjab 46000, Pakistan
-              </address>
-              <a
-                href="tel:+925111234567"
-                className="font-sans text-[0.875rem] text-parchment/70 hover:text-champagne transition-colors"
-              >
-                +92 51 1234 567
-              </a>
-              <a
-                href="mailto:export@highhealthglobal.com"
-                className="font-sans text-[0.875rem] text-parchment/70 hover:text-champagne transition-colors break-all"
-              >
-                export@highhealthglobal.com
-              </a>
-            </Stack>
-          </Col>
-        </Grid>
-      </Container>
-
-      {/* ── Bottom bar ────────────────────────────────────── */}
-      <Divider dark />
-      <Container>
-        <div className="py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <p className="font-sans text-[0.6875rem] text-parchment/40">
-            © {year} High Health Global. All rights reserved.
-          </p>
-          <div className="flex items-center gap-6">
-            {["Privacy Policy", "Terms of Use", "Cookie Policy"].map((item) => (
-              <Link
-                key={item}
-                href={`/${item.toLowerCase().replace(/\s+/g, "-")}`}
-                className="font-sans text-[0.6875rem] text-parchment/40 hover:text-parchment/80 transition-colors"
-              >
-                {item}
-              </Link>
-            ))}
+                    <Phone className="h-4 w-4 text-teal" aria-hidden="true" />
+                    {s.phone}
+                  </a>
+                </li>
+              ) : null}
+              {wa ? (
+                <li>
+                  <a
+                    href={wa}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 hover:text-white"
+                  >
+                    <MessageCircle
+                      className="h-4 w-4 text-teal"
+                      aria-hidden="true"
+                    />
+                    WhatsApp
+                  </a>
+                </li>
+              ) : null}
+              {s.addressPublished && s.address ? (
+                <li className="max-w-xs whitespace-pre-line">{s.address}</li>
+              ) : null}
+            </ul>
           </div>
+          {cols.map((c) => (
+            <nav key={c.title} aria-label={c.title}>
+              <h2 className="text-sm font-semibold tracking-wide text-white">
+                {c.title}
+              </h2>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {c.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="hover:text-white">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-navy-100 sm:flex-row sm:justify-between">
+          <p>
+            &copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.
+          </p>
+          <p>
+            Quotation-led B2B supply. No online checkout or retail pricing.
+          </p>
         </div>
       </Container>
     </footer>
