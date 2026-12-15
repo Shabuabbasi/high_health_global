@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   Boxes,
@@ -21,7 +22,6 @@ import {
 } from "@/components/ui/layout";
 import { ButtonLink } from "@/components/ui/button";
 import { ProductCard } from "@/components/catalogue/product-card";
-import { InstrumentArt } from "@/components/catalogue/instrument-art";
 import { JsonLd } from "@/components/json-ld";
 import {
   getContent,
@@ -36,6 +36,7 @@ import {
   SAMPLING_FOOTNOTE,
   SITE,
 } from "@/lib/site";
+import heroInstruments from "../images/pexels-pavel-danilyuk-7108110.jpg";
 
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();
@@ -131,27 +132,15 @@ export default async function HomePage() {
               </ButtonLink>
             </div>
           </div>
-          <div aria-hidden="true" className="hidden sm:block">
-            <div className="grid grid-cols-2 gap-3">
-              {(
-                [
-                  "scissors",
-                  "forceps",
-                  "needle-holder",
-                  "extraction",
-                ] as const
-              ).map((k) => (
-                <div
-                  key={k}
-                  className="aspect-square rounded-lg border border-white/10 bg-white p-4"
-                >
-                  <InstrumentArt kind={k} />
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-xs text-navy-100/80">
-              Illustrative instrument graphics.
-            </p>
+          <div className="relative hidden aspect-[4/3] overflow-hidden rounded-xl border border-white/15 sm:block">
+            <Image
+              src={heroInstruments}
+              alt="Surgical instruments arranged for inspection"
+              fill
+              priority
+              sizes="(min-width: 1024px) 40vw, 50vw"
+              className="object-cover"
+            />
           </div>
         </Container>
       </section>

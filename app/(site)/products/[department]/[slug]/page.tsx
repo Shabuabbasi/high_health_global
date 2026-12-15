@@ -10,6 +10,7 @@ import { artKindFor } from "@/components/catalogue/instrument-art";
 import { ProductCard } from "@/components/catalogue/product-card";
 import { ProductRfqPanel } from "@/components/rfq/add-to-rfq";
 import { JsonLd } from "@/components/json-ld";
+import { getCatalogueImage } from "@/lib/product-images";
 import {
   getCatalogue,
   getProductBySlug,
@@ -61,6 +62,23 @@ export default async function ProductPage({ params }: Props) {
     title: p.title,
     department: p.department.slug,
   };
+  const uploadedImages = p.images
+    .filter((i) => !i.isPlaceholder)
+    .map((i) => ({
+      url: i.url,
+      alt: i.alt,
+      isPlaceholder: i.isPlaceholder,
+    }));
+  const catalogueImage = getCatalogueImage(p.sku, p.title);
+  const galleryImages = uploadedImages.length
+    ? uploadedImages
+    : catalogueImage
+      ? [catalogueImage]
+      : p.images.map((i) => ({
+          url: i.url,
+          alt: i.alt,
+          isPlaceholder: i.isPlaceholder,
+        }));
 
   return (
     <>
@@ -121,11 +139,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
           <ProductGallery
             title={p.title}
-            images={p.images.map((i) => ({
-              url: i.url,
-              alt: i.alt,
-              isPlaceholder: i.isPlaceholder,
-            }))}
+            images={galleryImages}
             fallbackKind={artKindFor(p.title, p.category?.slug)}
           />
 

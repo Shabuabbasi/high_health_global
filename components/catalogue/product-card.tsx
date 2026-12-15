@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import type { CatalogueProduct } from "@/lib/data";
 import { AddToRfqButton } from "@/components/rfq/add-to-rfq";
+import { getCatalogueImage } from "@/lib/product-images";
 import { InstrumentArt, artKindFor } from "./instrument-art";
 
 export function ProductVisual({
@@ -44,13 +45,18 @@ export function ProductCard({
   priority?: boolean;
 }) {
   const href = `/products/${product.department.slug}/${product.slug}`;
+  const catalogueImage = getCatalogueImage(product.sku, product.title);
+  const image =
+    (product.image?.isPlaceholder ? null : product.image) ??
+    catalogueImage ??
+    product.image;
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white transition-colors duration-150 hover:border-navy/40">
       <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
         <ProductVisual
           title={product.title}
           categorySlug={product.category?.slug}
-          image={product.image}
+          image={image}
           priority={priority}
           sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
         />

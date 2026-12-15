@@ -1,14 +1,13 @@
 // High Health Global data model.
-// SQLite for local development. To move to Postgres, change `provider` to
-// "postgresql" and set DATABASE_URL; no other schema changes are needed.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model Department {
@@ -165,13 +164,13 @@ model Banner {
 }
 
 model SiteSettings {
-  id                     Int     @id @default(1)
-  salesEmail             String  @default("")
-  phone                  String  @default("")
-  whatsapp               String  @default("")
-  address                String  @default("")
-  addressPublished       Boolean @default(false)
-  mapEmbedUrl            String  @default("")
+  id                      Int     @id @default(1)
+  salesEmail              String  @default("")
+  phone                   String  @default("")
+  whatsapp                String  @default("")
+  address                 String  @default("")
+  addressPublished        Boolean @default(false)
+  mapEmbedUrl             String  @default("")
   certificationsPublished Boolean @default(false)
-  certificationsNote     String  @default("")
+  certificationsNote      String  @default("")
 }

@@ -2,14 +2,14 @@
 
 B2B website for a surgical and dental instruments manufacturer and exporter. It is quotation-led: there is no pricing or checkout. Buyers build an RFQ basket and submit one consolidated enquiry.
 
-Stack: Next.js 16 (App Router), React 19, Tailwind 4, Prisma 6 + SQLite, Zod, Resend, jose + bcryptjs, sharp.
+Stack: Next.js 16 (App Router), React 19, Tailwind 4, Prisma 6 + PostgreSQL (Neon), Zod, Resend, jose + bcryptjs, sharp.
 
 ## Run locally
 
 ```bash
 npm install
-cp .env.example .env        # then edit values (see below)
-npm run db:migrate          # creates prisma/dev.db
+cp .env.example .env        # add the pooled and unpooled Neon connection strings
+npm run db:migrate
 npm run db:seed             # 30 placeholder products, settings, first admin
 npm run dev
 ```
@@ -25,7 +25,8 @@ See `.env.example`. Key ones:
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Prisma connection string (SQLite by default) |
+| `DATABASE_URL` | Neon pooled PostgreSQL connection string used by the app |
+| `DATABASE_URL_UNPOOLED` | Neon direct PostgreSQL connection string used by Prisma migrations |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for sitemap, metadata, JSON-LD |
 | `SESSION_SECRET` | 32+ random chars; signs admin sessions |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seeded super admin |
@@ -56,7 +57,7 @@ No ISO/CE/FDA badges, invented metrics, testimonials or stock photos presented a
 
 ## Deployment notes
 
-- **Database**: for production use Postgres. Change `provider` in `prisma/schema.prisma` to `postgresql`, set `DATABASE_URL`, then run `npx prisma migrate dev` once to produce Postgres migrations and `npm run db:deploy` on deploy.
+- **Database**: Neon PostgreSQL. Set `DATABASE_URL` to Neon’s pooled connection string and `DATABASE_URL_UNPOOLED` to its unpooled connection string in local `.env` and Vercel project settings. Vercel’s `vercel-build` script applies pending migrations before each build; Prisma uses the unpooled URL for migrations.
 - **File storage**: uploads are written to `./storage` (private RFQ files in `storage/rfq`, public images in `storage/public`, served via `/uploads/*`). This needs a persistent disk (VPS, Docker volume). On serverless hosts such as Vercel the filesystem is ephemeral, so move storage to S3/R2 by implementing the `lib/storage.ts` interface.
 - **Upload size**: RFQ attachments are limited to 10 MB per file. Vercel serverless functions cap request bodies at 4.5 MB, so large attachments need a direct-to-storage upload or a self-hosted Node server.
 - **Backups**: `npm run backup` copies the database and `storage/` to `backups/<timestamp>` and keeps the latest 8. Schedule weekly (cron / Task Scheduler) and copy off-server.
@@ -67,6 +68,7 @@ No ISO/CE/FDA badges, invented metrics, testimonials or stock photos presented a
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js |
+| `npm run vercel-build` | Apply database migrations and build for Vercel |
 | `npm run lint` | ESLint |
 | `npm run db:migrate` / `db:deploy` | Prisma migrations |
 | `npm run db:seed` | Seed data |
