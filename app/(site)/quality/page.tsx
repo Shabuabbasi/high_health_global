@@ -3,6 +3,7 @@ import { Section, PageHeader } from "@/components/ui/layout";
 import { CtaBand } from "@/components/cta-band";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { getContent, getDownloads, getSettings } from "@/lib/data";
+import { PAGE_HEADER_MEDIA } from "@/lib/marketing-images";
 import { QA_STEPS } from "@/lib/site";
 import { FileText } from "lucide-react";
 
@@ -29,16 +30,17 @@ export default async function QualityPage() {
         eyebrow="Quality assurance"
         title="QA process"
         lead={c["quality.intro"]}
+        media={PAGE_HEADER_MEDIA.quality}
       />
       <Section>
         <Stagger as="ol" className="space-y-4" stagger={0.08}>
           {QA_STEPS.map((s, i) => (
             <StaggerItem as="li" key={s.title}>
-              <div className="lift grid gap-4 rounded-lg border border-line p-5 sm:grid-cols-[3rem_1fr] sm:p-6">
+              <div className="lift grid gap-4 rounded-lg border border-line bg-white p-5 sm:grid-cols-[3rem_1fr] sm:items-start sm:p-6">
                 <span className="sku inline-flex h-10 w-10 items-center justify-center rounded-md bg-navy text-lg font-bold text-white">
                   {i + 1}
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-lg">{s.title}</h2>
                   <p className="mt-1 text-muted">{s.text}</p>
                 </div>
@@ -66,18 +68,18 @@ export default async function QualityPage() {
             stagger={0.07}
           >
             {docs.map((d) => (
-              <StaggerItem as="li" key={d.id}>
+              <StaggerItem as="li" key={d.id} className="min-w-0">
                 <a
                   href={d.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="lift flex items-center gap-3 rounded-md border border-line bg-white p-4 font-semibold text-navy"
+                  className="lift flex h-full items-center gap-3 rounded-md border border-line bg-white p-4 font-semibold text-navy"
                 >
                   <FileText
-                    className="icon-nudge h-5 w-5 text-teal-700"
+                    className="icon-nudge h-5 w-5 shrink-0 text-teal-700"
                     aria-hidden="true"
                   />
-                  {d.title}
+                  <span className="min-w-0">{d.title}</span>
                 </a>
               </StaggerItem>
             ))}

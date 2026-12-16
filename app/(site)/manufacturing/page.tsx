@@ -4,7 +4,7 @@ import { Section, PageHeader } from "@/components/ui/layout";
 import { CtaBand } from "@/components/cta-band";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { getContent } from "@/lib/data";
-
+import { PAGE_HEADER_MEDIA } from "@/lib/marketing-images";
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();
   return {
@@ -42,14 +42,18 @@ export default async function ManufacturingPage() {
         eyebrow="Manufacturing"
         title="Who makes what, and who is responsible"
         lead={c["manufacturing.intro"]}
+        media={PAGE_HEADER_MEDIA.manufacturing}
       />
       <Section>
-        <Stagger className="grid gap-5 lg:grid-cols-3" stagger={0.1}>
+        <Stagger
+          className="grid auto-rows-fr gap-5 lg:grid-cols-3"
+          stagger={0.1}
+        >
           {blocks.map(({ id, icon: Icon, title, text }) => (
-            <StaggerItem key={id} className="h-full">
+            <StaggerItem key={id} className="h-full min-w-0">
               <article
                 id={id}
-                className="group lift scroll-mt-28 h-full rounded-lg border border-line p-6"
+                className="group lift scroll-mt-28 flex h-full flex-col rounded-lg border border-line bg-white p-6"
               >
                 <Icon
                   className="icon-nudge h-7 w-7 text-teal-700"

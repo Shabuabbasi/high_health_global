@@ -14,6 +14,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Light mode" : "Dark mode"}
+      // Theme is applied before paint via inline script; label can differ on hydrate.
+      suppressHydrationWarning
       className={cn(
         "inline-flex h-11 w-11 items-center justify-center rounded-md border border-line text-navy transition-[background-color,border-color,color,scale] duration-150 hover:border-teal/40 hover:bg-surface motion-safe:active:scale-95",
         className,

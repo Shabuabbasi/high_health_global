@@ -20,7 +20,7 @@ export function ProductVisual({
   priority?: boolean;
 }) {
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface">
+    <div className="media-frame relative aspect-[4/3] w-full overflow-hidden bg-surface">
       {image ? (
         <Image
           src={image.url}
@@ -28,7 +28,7 @@ export function ProductVisual({
           fill
           sizes={sizes}
           priority={priority}
-          className="object-contain p-4"
+          className="block h-full w-full object-contain p-4"
         />
       ) : (
         <InstrumentArt kind={artKindFor(title, categorySlug)} className="p-6" />

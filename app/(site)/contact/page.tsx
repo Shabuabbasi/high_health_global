@@ -5,7 +5,7 @@ import { EnquiryForm } from "@/components/rfq/enquiry-form";
 import { Container, PageHeader } from "@/components/ui/layout";
 import { Reveal } from "@/components/motion/reveal";
 import { getContent, getSettings, whatsappLink } from "@/lib/data";
-
+import { PAGE_HEADER_MEDIA } from "@/lib/marketing-images";
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();
   return {
@@ -23,7 +23,12 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Contact" title="Contact High Health Global" lead={c["contact.intro"]} />
+      <PageHeader
+        eyebrow="Contact"
+        title="Contact High Health Global"
+        lead={c["contact.intro"]}
+        media={PAGE_HEADER_MEDIA.contact}
+      />
       <Container className="py-10">
         <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
           <Reveal>

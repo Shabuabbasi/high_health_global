@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { EnquiryForm } from "@/components/rfq/enquiry-form";
 import { Container, PageHeader } from "@/components/ui/layout";
 import { Reveal } from "@/components/motion/reveal";
-
+import { PAGE_HEADER_MEDIA } from "@/lib/marketing-images";
 export const metadata: Metadata = {
   title: "Request a Quotation (RFQ)",
   description:
@@ -28,6 +28,7 @@ export default function RfqPage() {
         eyebrow="Request for quotation"
         title="Submit your RFQ"
         lead="One request for all the instruments you need. We confirm pricing, minimum order quantities and lead times in a written quotation."
+        media={PAGE_HEADER_MEDIA.rfq}
       >
         <ol className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
           {steps.map((s, i) => (

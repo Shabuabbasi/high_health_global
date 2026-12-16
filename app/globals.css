@@ -295,6 +295,16 @@
       background-color 200ms ease-out;
   }
 
+  /* Photo frames: clip hover zoom, kill inline-img baseline gaps */
+  .media-frame {
+    isolation: isolate;
+  }
+  .media-frame > img,
+  .img-zoom img {
+    display: block;
+    max-width: none;
+    transform-origin: center center;
+  }
   .img-zoom img {
     transition: scale 600ms var(--ease-out-soft);
   }
@@ -417,6 +427,31 @@
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+  }
+
+  /*
+   * Full-bleed page header photo (About-style):
+   * solid under the title, photo fully visible from mid-right onward.
+   */
+  .page-header-scrim {
+    background: linear-gradient(
+      90deg,
+      var(--color-surface) 0%,
+      var(--color-surface) 34%,
+      color-mix(in srgb, var(--color-surface) 78%, transparent) 48%,
+      color-mix(in srgb, var(--color-surface) 22%, transparent) 68%,
+      transparent 78%
+    );
+  }
+  @media (max-width: 639px) {
+    .page-header-scrim {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-surface) 88%, transparent) 0%,
+        color-mix(in srgb, var(--color-surface) 62%, transparent) 42%,
+        color-mix(in srgb, var(--color-surface) 28%, transparent) 100%
+      );
+    }
   }
 
   .prose-hhg p {

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CatalogueBrowser } from "@/components/catalogue/catalogue-browser";
 import { Container, PageHeader } from "@/components/ui/layout";
 import { getCatalogue, getDepartments } from "@/lib/data";
+import { departmentHeaderMedia } from "@/lib/marketing-images";
 
 type Props = { params: Promise<{ department: string }> };
 
@@ -38,6 +39,7 @@ export default async function DepartmentPage({ params }: Props) {
         eyebrow="Product department"
         title={dept.name}
         lead={dept.description}
+        media={departmentHeaderMedia(dept.slug)}
       />
       <Container className="py-10">
         <Suspense fallback={<div className="h-96" aria-busy="true" />}>

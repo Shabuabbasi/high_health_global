@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { CatalogueBrowser } from "@/components/catalogue/catalogue-browser";
 import { Container, PageHeader } from "@/components/ui/layout";
 import { getCatalogue, getContent, getDepartments } from "@/lib/data";
-
+import { PAGE_HEADER_MEDIA } from "@/lib/marketing-images";
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();
   return {
@@ -25,6 +25,7 @@ export default async function ProductsPage() {
         eyebrow="Product catalogue"
         title="Surgical & Dental Instruments"
         lead="Search by name, keyword or article code, filter by department and sub-category, and add instruments to your RFQ basket. Pricing is provided by quotation."
+        media={PAGE_HEADER_MEDIA.products}
       />
       <Container className="py-10">
         <Suspense fallback={<div className="h-96" aria-busy="true" />}>

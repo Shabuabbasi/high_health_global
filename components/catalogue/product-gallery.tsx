@@ -23,7 +23,7 @@ export function ProductGallery({
 
   return (
     <div>
-      <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="media-frame relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-line bg-surface sm:aspect-square">
         {current ? (
           <>
             <Image
@@ -32,7 +32,7 @@ export function ProductGallery({
               fill
               priority
               sizes="(min-width: 1024px) 45vw, 100vw"
-              className="object-contain p-6"
+              className="block h-full w-full object-contain p-4 sm:p-6"
             />
             <button
               type="button"

@@ -189,15 +189,22 @@ const BLOCK_CSS = `
   transform: rotateX(-90deg) translateZ(var(--d));
 }
 
-.n3-flip:hover .n3-flip-box,
-.n3-flip:focus-visible .n3-flip-box {
+@media (hover: hover) and (pointer: fine) {
+  .n3-flip:hover .n3-flip-box {
+    transform: translateZ(calc(var(--d) * -1)) rotateX(90deg);
+  }
+}
+
+.n3-flip:focus-visible .n3-flip-box,
+.n3-flip:active .n3-flip-box {
   transform: translateZ(calc(var(--d) * -1)) rotateX(90deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .n3-flip-box { transition: none; }
   .n3-flip:hover .n3-flip-box,
-  .n3-flip:focus-visible .n3-flip-box {
+  .n3-flip:focus-visible .n3-flip-box,
+  .n3-flip:active .n3-flip-box {
     transform: translateZ(calc(var(--d) * -1));
   }
 }
@@ -1411,7 +1418,7 @@ const StageList = ({ reduce }: { reduce: boolean }) => (
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
     aria-label="How High Health Global works"
-    className="m-0 grid list-none grid-cols-1 gap-2.5 p-0 text-[13px] sm:grid-cols-2 md:hidden"
+    className="m-0 mt-4 grid list-none grid-cols-1 gap-2.5 p-0 text-[13px] sm:mt-5 sm:grid-cols-2 md:hidden"
   >
     {STAGES.map((stage, i) => (
       <li key={stage.title} className="n3-stage-card px-[1.05em] py-[0.95em]">
@@ -1427,6 +1434,16 @@ const subscribeToVisibility = (onChange: () => void) => {
 };
 const isPageVisible = () => !document.hidden;
 const isPageVisibleOnServer = () => true;
+
+/** Touch / coarse / narrow — use tap-to-toggle instead of hover-to-open. */
+const TAP_UI_QUERY = "(hover: none), (pointer: coarse), (max-width: 767px)";
+const subscribeTapUi = (onChange: () => void) => {
+  const mq = window.matchMedia(TAP_UI_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+const getTapUi = () => window.matchMedia(TAP_UI_QUERY).matches;
+const getTapUiServer = () => false;
 
 const ParallaxLayer = ({
   x,
@@ -1468,8 +1485,10 @@ const CoreVisual = () => {
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const pointerType = useRef("mouse");
+  const demoed = useRef(false);
   const visualRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion() ?? false;
+  const tapUi = useSyncExternalStore(subscribeTapUi, getTapUi, getTapUiServer);
   const onScreen = useInView(visualRef, { initial: true, margin: "40px" });
   const pageVisible = useSyncExternalStore(
     subscribeToVisibility,
@@ -1498,23 +1517,41 @@ const CoreVisual = () => {
     target.set(open ? 1 : 0);
   }, [open, target]);
 
+  /* First visit on phone/tablet: play the explode once so motion is obvious. */
+  useEffect(() => {
+    const skip = reduce || !tapUi || demoed.current;
+    if (skip) return;
+    const openTimer = window.setTimeout(() => {
+      if (demoed.current) return;
+      demoed.current = true;
+      setOpen(true);
+    }, 900);
+    const closeTimer = window.setTimeout(() => setOpen(false), 3600);
+    return () => {
+      window.clearTimeout(openTimer);
+      window.clearTimeout(closeTimer);
+    };
+    // Dep count must stay fixed across HMR; reduce + tapUi only.
+  }, [reduce, tapUi]);
+
   return (
     <LazyMotion features={domAnimation}>
       <>
         <div
           ref={visualRef}
           onPointerMove={(e: ReactPointerEvent<HTMLDivElement>) => {
-            if (reduce || e.pointerType !== "mouse") return;
+            if (reduce || tapUi || e.pointerType !== "mouse") return;
             const box = e.currentTarget.getBoundingClientRect();
             px.set(((e.clientX - box.left) / box.width - 0.5) * 2);
             py.set(((e.clientY - box.top) / box.height - 0.5) * 2);
           }}
-          onPointerLeave={() => {
+          onPointerLeave={(e: ReactPointerEvent<HTMLDivElement>) => {
             px.set(0);
             py.set(0);
-            setOpen(false);
+            /* Touch leave must not collapse the explode after a tap. */
+            if (!tapUi && e.pointerType === "mouse") setOpen(false);
           }}
-          className="n3-enter @container relative mx-auto aspect-square w-full max-w-[520px] md:max-w-[640px] lg:max-w-none lg:w-[96%]"
+          className="n3-enter @container relative mx-auto aspect-square w-full max-w-[min(100%,520px)] md:max-w-[640px] lg:max-w-none lg:w-[96%]"
         >
           <div className="absolute inset-0">
             <div aria-hidden className="n3-halo pointer-events-none absolute inset-[6%]" />
@@ -1589,13 +1626,18 @@ const CoreVisual = () => {
               pointerType.current = e.pointerType;
             }}
             onPointerEnter={(e: ReactPointerEvent<HTMLButtonElement>) => {
-              if (e.pointerType === "mouse" && !reduce) setOpen(true);
+              if (!tapUi && e.pointerType === "mouse" && !reduce) setOpen(true);
             }}
             onClick={(e: MouseEvent<HTMLButtonElement>) => {
-              if (e.detail === 0 || pointerType.current !== "mouse") setOpen((v) => !v);
+              /* Tap / keyboard always toggles; mouse-on-desktop uses hover. */
+              if (tapUi || e.detail === 0 || pointerType.current !== "mouse") {
+                setOpen((v) => !v);
+              }
             }}
-            onBlur={() => setOpen(false)}
-            className="absolute top-[30%] left-[22%] h-[44%] w-[56%] cursor-default rounded-[3rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-n3-accent)"
+            onBlur={() => {
+              if (!tapUi) setOpen(false);
+            }}
+            className="absolute top-[30%] left-[22%] z-10 h-[44%] w-[56%] cursor-pointer touch-manipulation rounded-[3rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-n3-accent) md:cursor-default"
           />
         </div>
         <StageList reduce={reduce} />
@@ -1623,13 +1665,13 @@ const ICONS = { users: Users, star: Star, shield: ShieldCheck };
 const rise = (delay: number) => ({ style: { animationDelay: `${delay}s` } });
 
 const HeroCopy = () => (
-  <div className="flex flex-col justify-center lg:max-w-xl">
+  <div className="flex w-full min-w-0 flex-col justify-center lg:max-w-xl">
     <p
       {...rise(0.1)}
       className="n3-rise flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.14em] text-(--color-n3-grey) uppercase"
     >
-      <span aria-hidden className="n3-dot size-1.5 rounded-full bg-(--color-n3-accent)" />
-      {COPY.eyebrow}
+      <span aria-hidden className="n3-dot size-1.5 shrink-0 rounded-full bg-(--color-n3-accent)" />
+      <span className="min-w-0 leading-snug">{COPY.eyebrow}</span>
     </p>
     <h1
       id="n3-title"
@@ -1651,10 +1693,13 @@ const HeroCopy = () => (
     >
       {COPY.body}
     </p>
-    <div {...rise(0.4)} className="n3-rise mt-6 flex flex-wrap items-center gap-2.5">
+    <div
+      {...rise(0.4)}
+      className="n3-rise mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center"
+    >
       <Link
         href="/products"
-        className="n3-flip inline-flex h-11 items-center rounded-full bg-(--color-n3-accent) px-5 text-[15px] font-semibold text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-n3-ink) sm:h-12 sm:px-6"
+        className="n3-flip inline-flex h-11 w-full items-center justify-center rounded-full bg-(--color-n3-accent) px-5 text-[15px] font-semibold text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-n3-ink) sm:h-12 sm:w-auto sm:justify-start sm:px-6"
       >
         <FlipLabel className="gap-2">
           {COPY.primaryCta}
@@ -1663,7 +1708,7 @@ const HeroCopy = () => (
       </Link>
       <Link
         href="/rfq"
-        className="n3-flip inline-flex h-11 items-center rounded-full border border-(--color-n3-line) bg-white/50 px-5 text-[15px] font-medium text-(--color-n3-ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-n3-accent) sm:h-12 sm:px-5"
+        className="n3-flip inline-flex h-11 w-full items-center justify-center rounded-full border border-(--color-n3-line) bg-white/50 px-5 text-[15px] font-medium text-(--color-n3-ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-n3-accent) sm:h-12 sm:w-auto sm:justify-start sm:px-5"
       >
         <FlipLabel className="gap-2.5">
           <span className="grid size-4 place-items-center rounded-full border border-(--color-n3-ink)">
@@ -1673,21 +1718,32 @@ const HeroCopy = () => (
         </FlipLabel>
       </Link>
     </div>
-    <dl {...rise(0.58)} className="n3-rise mt-8 grid grid-cols-3 sm:flex sm:items-stretch lg:mt-10">
+    <dl
+      {...rise(0.58)}
+      className="n3-rise mt-8 grid grid-cols-3 gap-y-1 sm:flex sm:items-stretch lg:mt-10"
+    >
       {METRICS.map(({ value, label, icon }, i) => {
         const Icon = ICONS[icon];
         return (
           <div
             key={label}
             className={cn(
-              "flex flex-col items-start gap-1.5 pr-2 sm:flex-row sm:items-center sm:gap-2.5 sm:pr-6",
-              i > 0 && "border-l border-(--color-n3-line) pl-3 sm:pl-6",
+              "flex min-w-0 flex-col items-start gap-1 pr-1.5 sm:flex-row sm:items-center sm:gap-2.5 sm:pr-6",
+              i > 0 && "border-l border-(--color-n3-line) pl-2.5 sm:pl-6",
             )}
           >
-            <Icon className="size-6 shrink-0 text-(--color-n3-ink)" strokeWidth={1.4} aria-hidden />
-            <div>
-              <dd className="text-[13px] leading-4 font-semibold text-(--color-n3-ink)">{value}</dd>
-              <dt className="text-[12px] leading-4 text-(--color-n3-grey)">{label}</dt>
+            <Icon
+              className="size-5 shrink-0 text-(--color-n3-ink) sm:size-6"
+              strokeWidth={1.4}
+              aria-hidden
+            />
+            <div className="min-w-0">
+              <dd className="text-[12px] leading-4 font-semibold text-(--color-n3-ink) sm:text-[13px]">
+                {value}
+              </dd>
+              <dt className="text-[11px] leading-4 text-(--color-n3-grey) sm:text-[12px]">
+                {label}
+              </dt>
             </div>
           </div>
         );
@@ -1787,9 +1843,9 @@ const HeroFloor = () => {
 const Hero = () => (
   <section id="top" aria-labelledby="n3-title" className="n3-hero relative isolate overflow-x-clip">
     <HeroFloor />
-    <div className="n3-frame mx-auto grid max-w-[90rem] items-start gap-4 pt-3 pb-8 sm:pt-4 sm:pb-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-8 lg:pt-4 lg:pb-10 xl:gap-12">
+    <div className="n3-frame mx-auto grid max-w-[90rem] items-start gap-5 pt-3 pb-8 sm:gap-6 sm:pt-4 sm:pb-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-8 lg:pt-4 lg:pb-10 xl:gap-12">
       <HeroCopy />
-      <div className="lg:-mt-2">
+      <div className="min-w-0 w-full lg:-mt-2">
         <CoreVisual />
       </div>
     </div>

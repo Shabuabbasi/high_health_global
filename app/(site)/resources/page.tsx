@@ -4,6 +4,7 @@ import { PageHeader, Section } from "@/components/ui/layout";
 import { CtaBand } from "@/components/cta-band";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { getContent, getDownloads } from "@/lib/data";
+import { PAGE_HEADER_MEDIA } from "@/lib/marketing-images";
 import { formatBytes } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,6 +33,7 @@ export default async function ResourcesPage() {
         eyebrow="Resources"
         title="Downloads for buyers and procurement teams"
         lead={c["resources.intro"]}
+        media={PAGE_HEADER_MEDIA.resources}
       />
       <Section>
         <div className="space-y-12">

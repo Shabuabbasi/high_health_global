@@ -11,6 +11,7 @@ import { Container, PageHeader, Section } from "@/components/ui/layout";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { EnquiryForm } from "@/components/rfq/enquiry-form";
 import { getContent } from "@/lib/data";
+import { PAGE_HEADER_MEDIA } from "@/lib/marketing-images";
 import { PROCESS_STEPS, SAMPLING_FOOTNOTE } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -63,18 +64,19 @@ export default async function OemPage() {
         eyebrow="OEM & private label"
         title="Develop to your specification or sell under your label"
         lead={c["oem.intro"]}
+        media={PAGE_HEADER_MEDIA.oem}
       />
       <Section>
         <Stagger
           as="ul"
-          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3"
           stagger={0.08}
         >
           {capabilities.map(({ id, icon: Icon, title, text }) => (
-            <StaggerItem as="li" key={id} className="h-full">
+            <StaggerItem as="li" key={id} className="h-full min-w-0">
               <div
                 id={id}
-                className="group lift scroll-mt-28 h-full rounded-lg border border-line p-6"
+                className="group lift scroll-mt-28 flex h-full flex-col rounded-lg border border-line bg-white p-6"
               >
                 <Icon
                   className="icon-nudge h-7 w-7 text-teal-700"
@@ -87,18 +89,18 @@ export default async function OemPage() {
           ))}
         </Stagger>
       </Section>
-      <Section tone="grey">
+      <Section>
         <Reveal>
           <h2 className="text-2xl">How an OEM project runs</h2>
         </Reveal>
         <Stagger
           as="ol"
-          className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-6 grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-4"
           stagger={0.09}
         >
           {PROCESS_STEPS.map((s, i) => (
-            <StaggerItem as="li" key={s.title} className="h-full">
-              <div className="lift h-full rounded-lg border border-line bg-white p-4">
+            <StaggerItem as="li" key={s.title} className="h-full min-w-0">
+              <div className="lift flex h-full flex-col rounded-lg border border-line bg-white p-4">
                 <span className="sku text-xs font-bold text-teal-700">
                   Step {i + 1}
                 </span>

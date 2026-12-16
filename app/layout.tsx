@@ -48,7 +48,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={jakarta.variable} suppressHydrationWarning>
-      <body className="min-h-dvh antialiased">
+      <body className="min-h-dvh overflow-x-clip antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {/* Scroll-reveal content is server-rendered in its "hidden" state;
             without JavaScript it must simply be visible. */}
