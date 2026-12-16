@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { Analytics } from "@/components/analytics";
+import { MotionProvider } from "@/components/motion/provider";
+import {
+  ThemeProvider,
+  themeInitScript,
+} from "@/components/theme/theme-provider";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -42,9 +47,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={jakarta.variable}>
+    <html lang="en" className={jakarta.variable} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
-        {children}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Scroll-reveal content is server-rendered in its "hidden" state;
+            without JavaScript it must simply be visible. */}
+        <noscript>
+          <style>{`[data-m]{opacity:1!important;transform:none!important;clip-path:none!important}`}</style>
+        </noscript>
+        <ThemeProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </ThemeProvider>
         <Analytics />
       </body>
     </html>

@@ -2,9 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import * as m from "motion/react-m";
+import { LayoutGroup } from "motion/react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { CatalogueProduct } from "@/lib/data";
 import { ProductCard } from "./product-card";
+import { duration, ease, spring } from "@/components/motion/tokens";
 import { cn } from "@/lib/utils";
 
 type Dept = {
@@ -362,7 +365,12 @@ export function CatalogueBrowser({
         </p>
 
         {results.length === 0 ? (
-          <div className="mt-6 rounded-lg border border-dashed border-line bg-surface p-10 text-center">
+          <m.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: duration.base, ease: ease.out }}
+            className="mt-6 rounded-lg border border-dashed border-line bg-surface p-10 text-center"
+          >
             <p className="font-semibold text-navy">No instruments match</p>
             <p className="mt-2 text-sm text-muted">
               Try a different keyword or clear the filters. If you need an
@@ -385,13 +393,30 @@ export function CatalogueBrowser({
                 Custom enquiry
               </a>
             </div>
-          </div>
+          </m.div>
         ) : (
-          <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {results.map((p, i) => (
-              <ProductCard key={p.id} product={p} priority={i < 3} />
-            ))}
-          </div>
+          <LayoutGroup>
+            <m.div
+              layout
+              className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+            >
+              {results.map((p, i) => (
+                <m.div
+                  key={p.id}
+                  layout
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    ...spring.soft,
+                    delay: Math.min(i, 8) * 0.03,
+                  }}
+                  className="h-full"
+                >
+                  <ProductCard product={p} priority={i < 3} />
+                </m.div>
+              ))}
+            </m.div>
+          </LayoutGroup>
         )}
       </div>
     </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Download, FileText } from "lucide-react";
 import { PageHeader, Section } from "@/components/ui/layout";
 import { CtaBand } from "@/components/cta-band";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { getContent, getDownloads } from "@/lib/data";
 import { formatBytes } from "@/lib/utils";
 
@@ -34,24 +35,33 @@ export default async function ResourcesPage() {
       />
       <Section>
         <div className="space-y-12">
-          {GROUPS.map((g) => {
+          {GROUPS.map((g, groupIndex) => {
             const list = downloads.filter((d) => d.kind === g.kind);
             if (g.kind === "OTHER" && list.length === 0) return null;
             return (
-              <div key={g.id} id={g.id} className="scroll-mt-28">
+              <Reveal
+                key={g.id}
+                id={g.id}
+                className="scroll-mt-28"
+                delay={groupIndex * 0.04}
+              >
                 <h2 className="text-xl">{g.title}</h2>
                 {list.length ? (
-                  <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <Stagger
+                    as="ul"
+                    className="mt-4 grid gap-3 sm:grid-cols-2"
+                    stagger={0.06}
+                  >
                     {list.map((d) => (
-                      <li key={d.id}>
+                      <StaggerItem as="li" key={d.id}>
                         <a
                           href={d.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex h-full items-start gap-3 rounded-lg border border-line p-4 hover:border-navy/40"
+                          className="group lift flex h-full items-start gap-3 rounded-lg border border-line p-4"
                         >
                           <FileText
-                            className="mt-0.5 h-6 w-6 shrink-0 text-teal-700"
+                            className="icon-nudge mt-0.5 h-6 w-6 shrink-0 text-teal-700"
                             aria-hidden="true"
                           />
                           <span className="flex-1">
@@ -69,18 +79,21 @@ export default async function ResourcesPage() {
                               </span>
                             ) : null}
                           </span>
-                          <Download className="h-4 w-4 text-navy" aria-hidden="true" />
+                          <Download
+                            className="h-4 w-4 text-navy transition-transform duration-200 ease-out-soft group-hover:translate-y-0.5"
+                            aria-hidden="true"
+                          />
                         </a>
-                      </li>
+                      </StaggerItem>
                     ))}
-                  </ul>
+                  </Stagger>
                 ) : (
                   <p className="mt-4 rounded-lg border border-dashed border-line bg-surface p-5 text-sm text-muted">
                     No documents are published here yet. Approved files will
                     appear once released by High Health Global.
                   </p>
                 )}
-              </div>
+              </Reveal>
             );
           })}
         </div>

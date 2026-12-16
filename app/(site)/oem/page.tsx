@@ -8,6 +8,7 @@ import {
   Stamp,
 } from "lucide-react";
 import { Container, PageHeader, Section } from "@/components/ui/layout";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { EnquiryForm } from "@/components/rfq/enquiry-form";
 import { getContent } from "@/lib/data";
 import { PROCESS_STEPS, SAMPLING_FOOTNOTE } from "@/lib/site";
@@ -64,40 +65,58 @@ export default async function OemPage() {
         lead={c["oem.intro"]}
       />
       <Section>
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger
+          as="ul"
+          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          stagger={0.08}
+        >
           {capabilities.map(({ id, icon: Icon, title, text }) => (
-            <li
-              key={id}
-              id={id}
-              className="scroll-mt-28 rounded-lg border border-line p-6"
-            >
-              <Icon className="h-7 w-7 text-teal-700" aria-hidden="true" />
-              <h2 className="mt-4 text-lg">{title}</h2>
-              <p className="mt-2 text-muted">{text}</p>
-            </li>
+            <StaggerItem as="li" key={id} className="h-full">
+              <div
+                id={id}
+                className="group lift scroll-mt-28 h-full rounded-lg border border-line p-6"
+              >
+                <Icon
+                  className="icon-nudge h-7 w-7 text-teal-700"
+                  aria-hidden="true"
+                />
+                <h2 className="mt-4 text-lg">{title}</h2>
+                <p className="mt-2 text-muted">{text}</p>
+              </div>
+            </StaggerItem>
           ))}
-        </ul>
+        </Stagger>
       </Section>
       <Section tone="grey">
-        <h2 className="text-2xl">How an OEM project runs</h2>
-        <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal>
+          <h2 className="text-2xl">How an OEM project runs</h2>
+        </Reveal>
+        <Stagger
+          as="ol"
+          className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          stagger={0.09}
+        >
           {PROCESS_STEPS.map((s, i) => (
-            <li key={s.title} className="rounded-lg border border-line bg-white p-4">
-              <span className="sku text-xs font-bold text-teal-700">
-                Step {i + 1}
-              </span>
-              <h3 className="mt-1 text-base">
-                {s.title}
-                {"footnote" in s ? "*" : ""}
-              </h3>
-              <p className="mt-1 text-sm text-muted">{s.text}</p>
-            </li>
+            <StaggerItem as="li" key={s.title} className="h-full">
+              <div className="lift h-full rounded-lg border border-line bg-white p-4">
+                <span className="sku text-xs font-bold text-teal-700">
+                  Step {i + 1}
+                </span>
+                <h3 className="mt-1 text-base">
+                  {s.title}
+                  {"footnote" in s ? "*" : ""}
+                </h3>
+                <p className="mt-1 text-sm text-muted">{s.text}</p>
+              </div>
+            </StaggerItem>
           ))}
-        </ol>
-        <p className="mt-5 text-sm text-muted">* {SAMPLING_FOOTNOTE}</p>
+        </Stagger>
+        <Reveal delay={0.12}>
+          <p className="mt-5 text-sm text-muted">* {SAMPLING_FOOTNOTE}</p>
+        </Reveal>
       </Section>
       <Container className="scroll-mt-20 py-14" id="enquiry">
-        <div className="max-w-3xl">
+        <Reveal className="max-w-3xl">
           <h2 className="text-2xl">Submit an OEM / custom enquiry</h2>
           <p className="mt-2 mb-8 text-muted">
             Describe what you need and attach drawings, reference images or
@@ -106,7 +125,7 @@ export default async function OemPage() {
           <Suspense fallback={<div className="h-96" aria-busy="true" />}>
             <EnquiryForm kind="OEM" idPrefix="oem" />
           </Suspense>
-        </div>
+        </Reveal>
       </Container>
     </>
   );

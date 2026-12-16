@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/motion/reveal";
 
 export function Container({
   className,
@@ -47,7 +48,7 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("max-w-3xl", className)}>
+    <Reveal className={cn("max-w-3xl", className)}>
       {eyebrow ? (
         <p className={cn("eyebrow", tone === "dark" && "!text-teal")}>
           {eyebrow}
@@ -71,10 +72,14 @@ export function SectionHeading({
           {lead}
         </p>
       ) : null}
-    </div>
+    </Reveal>
   );
 }
 
+/**
+ * Page title block. The first viewport of every inner page, so it uses the
+ * CSS entrance (plays before hydration) rather than a JS-gated reveal.
+ */
 export function PageHeader({
   eyebrow,
   title,
@@ -86,17 +91,31 @@ export function PageHeader({
   lead?: string;
   children?: React.ReactNode;
 }) {
+  const i = (n: number) => ({ "--i": n }) as React.CSSProperties;
   return (
     <div className="border-b border-line bg-surface">
       <Container className="py-10 sm:py-14">
-        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h1 className="mt-2 max-w-3xl text-3xl sm:text-4xl">{title}</h1>
+        {eyebrow ? (
+          <p className="eyebrow enter" style={i(0)}>
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="enter mt-2 max-w-3xl text-3xl sm:text-4xl" style={i(1)}>
+          {title}
+        </h1>
         {lead ? (
-          <p className="mt-4 max-w-2xl text-base text-muted sm:text-lg">
+          <p
+            className="enter mt-4 max-w-2xl text-base text-muted sm:text-lg"
+            style={i(2)}
+          >
             {lead}
           </p>
         ) : null}
-        {children}
+        {children ? (
+          <div className="enter" style={i(3)}>
+            {children}
+          </div>
+        ) : null}
       </Container>
     </div>
   );

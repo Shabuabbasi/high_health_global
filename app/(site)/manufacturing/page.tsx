@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Factory, ShieldCheck, Workflow } from "lucide-react";
 import { Section, PageHeader } from "@/components/ui/layout";
 import { CtaBand } from "@/components/cta-band";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { getContent } from "@/lib/data";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,29 +44,35 @@ export default async function ManufacturingPage() {
         lead={c["manufacturing.intro"]}
       />
       <Section>
-        <div className="grid gap-5 lg:grid-cols-3">
+        <Stagger className="grid gap-5 lg:grid-cols-3" stagger={0.1}>
           {blocks.map(({ id, icon: Icon, title, text }) => (
-            <article
-              key={id}
-              id={id}
-              className="scroll-mt-28 rounded-lg border border-line p-6"
-            >
-              <Icon className="h-7 w-7 text-teal-700" aria-hidden="true" />
-              <h2 className="mt-4 text-xl">{title}</h2>
-              <p className="mt-3 text-muted">{text}</p>
-            </article>
+            <StaggerItem key={id} className="h-full">
+              <article
+                id={id}
+                className="group lift scroll-mt-28 h-full rounded-lg border border-line p-6"
+              >
+                <Icon
+                  className="icon-nudge h-7 w-7 text-teal-700"
+                  aria-hidden="true"
+                />
+                <h2 className="mt-4 text-xl">{title}</h2>
+                <p className="mt-3 text-muted">{text}</p>
+              </article>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </Section>
       <Section tone="grey">
-        <h2 className="text-2xl">Transparency commitment</h2>
-        <p className="mt-3 max-w-3xl text-muted">
-          Where a capability, machine or process is partner-supported, this
-          website identifies it as such. Machinery lists, facility imagery and
-          capacity figures are added only once High Health Global management
-          has verified them. Any imagery shown on this site is illustrative
-          unless captioned otherwise.
-        </p>
+        <Reveal>
+          <h2 className="text-2xl">Transparency commitment</h2>
+          <p className="mt-3 max-w-3xl text-muted">
+            Where a capability, machine or process is partner-supported, this
+            website identifies it as such. Machinery lists, facility imagery and
+            capacity figures are added only once High Health Global management
+            has verified them. Any imagery shown on this site is illustrative
+            unless captioned otherwise.
+          </p>
+        </Reveal>
       </Section>
       <CtaBand />
     </>

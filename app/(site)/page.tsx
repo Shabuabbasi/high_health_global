@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   Boxes,
@@ -21,6 +20,10 @@ import {
   SectionHeading,
 } from "@/components/ui/layout";
 import { ButtonLink } from "@/components/ui/button";
+import { SyntraHero } from "@/components/ui/syntra-hero";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { CountUp } from "@/components/motion/count-up";
+import { DrawLine } from "@/components/motion/draw-line";
 import { ProductCard } from "@/components/catalogue/product-card";
 import { JsonLd } from "@/components/json-ld";
 import {
@@ -36,7 +39,6 @@ import {
   SAMPLING_FOOTNOTE,
   SITE,
 } from "@/lib/site";
-import heroInstruments from "../images/pexels-pavel-danilyuk-7108110.jpg";
 
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();
@@ -108,42 +110,8 @@ export default async function HomePage() {
         }}
       />
 
-      {/* 01 Hero */}
-      <section className="bg-navy text-white">
-        <Container className="grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:py-24">
-          <div>
-            <p className="inline-block rounded-full border border-white/20 px-3 py-1 text-xs font-semibold tracking-wide text-teal uppercase">
-              {c["home.hero.eyebrow"]}
-            </p>
-            <h1 className="mt-5 max-w-2xl text-3xl !text-white sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
-              {c["home.hero.headline"]}
-            </h1>
-            <p className="mt-4 text-lg font-medium text-teal">{SITE.tagline}</p>
-            <p className="mt-4 max-w-xl text-base text-navy-100 sm:text-lg">
-              {c["home.hero.subline"]}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/products" size="lg">
-                Explore Catalogue
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </ButtonLink>
-              <ButtonLink href="/rfq" size="lg" variant="inverse">
-                Request a Quotation
-              </ButtonLink>
-            </div>
-          </div>
-          <div className="relative hidden aspect-[4/3] overflow-hidden rounded-xl border border-white/15 sm:block">
-            <Image
-              src={heroInstruments}
-              alt="Surgical instruments arranged for inspection"
-              fill
-              priority
-              sizes="(min-width: 1024px) 40vw, 50vw"
-              className="object-cover"
-            />
-          </div>
-        </Container>
-      </section>
+      {/* 01 Hero — interactive exploded-core visual (Syntra / 21st.dev adapted) */}
+      <SyntraHero />
 
       {/* 02 Company overview */}
       <Section>
@@ -153,26 +121,23 @@ export default async function HomePage() {
             title="An export-focused manufacturer with a hybrid production model"
             lead={c["home.overview.body"]}
           />
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <Stagger as="ul" className="grid gap-3 sm:grid-cols-2" stagger={0.09}>
             {pathways.map((p) => (
-              <li key={p.type}>
+              <StaggerItem as="li" key={p.type}>
                 <Link
                   href={`/rfq?type=${p.type}`}
-                  className="group flex h-full flex-col rounded-lg border border-line p-4 transition-colors hover:border-navy/40 hover:bg-surface"
+                  className="group lift flex h-full flex-col rounded-lg border border-line p-4 hover:bg-surface"
                 >
                   <span className="font-semibold text-navy">{p.who}</span>
                   <span className="mt-1 text-sm text-muted">{p.need}</span>
                   <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-teal-700">
                     {BUYER_CTA[p.type].cta}
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </Link>
-              </li>
+              </StaggerItem>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </Section>
 
@@ -182,37 +147,38 @@ export default async function HomePage() {
           eyebrow="Product departments"
           title="Two departments, one organised catalogue"
         />
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
+        <Stagger className="mt-8 grid gap-5 md:grid-cols-2" stagger={0.12}>
           {departments.map((d) => (
-            <Link
-              key={d.id}
-              href={`/products/${d.slug}`}
-              className="group flex flex-col rounded-lg border border-line bg-white p-6 transition-colors hover:border-navy/40 sm:p-8"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="text-xl">{d.name}</h3>
-                <span className="sku rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700">
-                  {d._count.products} products
+            <StaggerItem key={d.id} className="h-full">
+              <Link
+                href={`/products/${d.slug}`}
+                className="group lift flex h-full flex-col rounded-lg border border-line bg-white p-6 sm:p-8"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <h3 className="text-xl">{d.name}</h3>
+                  <span className="sku rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700">
+                    <CountUp value={d._count.products} /> products
+                  </span>
+                </div>
+                <p className="mt-3 text-muted">{d.description}</p>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {d.categories.map((cat) => (
+                    <li
+                      key={cat.id}
+                      className="rounded-md bg-surface px-2.5 py-1 text-xs font-medium text-navy"
+                    >
+                      {cat.name}
+                    </li>
+                  ))}
+                </ul>
+                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors group-hover:text-teal-700">
+                  Browse {d.name.toLowerCase()}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
-              </div>
-              <p className="mt-3 text-muted">{d.description}</p>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {d.categories.map((cat) => (
-                  <li
-                    key={cat.id}
-                    className="rounded-md bg-surface px-2.5 py-1 text-xs font-medium text-navy"
-                  >
-                    {cat.name}
-                  </li>
-                ))}
-              </ul>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy group-hover:text-teal-700">
-                Browse {d.name.toLowerCase()}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </Link>
+              </Link>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </Section>
 
       {/* 04 Featured products */}
@@ -223,15 +189,23 @@ export default async function HomePage() {
             title="From the launch catalogue"
             lead="Add instruments to your RFQ basket and request a single consolidated quotation."
           />
-          <ButtonLink href="/products" variant="outline">
-            View full catalogue
-          </ButtonLink>
+          <Reveal variant="fadeIn" delay={0.15}>
+            <ButtonLink href="/products" variant="outline">
+              View full catalogue
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </ButtonLink>
+          </Reveal>
         </div>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger
+          className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+          stagger={0.07}
+        >
           {featured.map((p, i) => (
-            <ProductCard key={p.id} product={p} priority={i < 4} />
+            <StaggerItem key={p.id} className="h-full">
+              <ProductCard product={p} priority={i < 4} />
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </Section>
 
       {/* 05 Manufacturing model */}
@@ -241,25 +215,37 @@ export default async function HomePage() {
           title="In-house production and verified partner manufacturing"
           lead="We keep the two clearly separate, so you know who performs each stage."
         />
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
-          <div className="rounded-lg border border-line bg-white p-6 sm:p-8">
-            <Factory className="h-7 w-7 text-teal-700" aria-hidden="true" />
-            <h3 className="mt-4 text-xl">In-house</h3>
-            <p className="mt-3 text-muted">{c["manufacturing.inhouse"]}</p>
-          </div>
-          <div className="rounded-lg border border-line bg-white p-6 sm:p-8">
-            <Workflow className="h-7 w-7 text-teal-700" aria-hidden="true" />
-            <h3 className="mt-4 text-xl">Verified partners</h3>
-            <p className="mt-3 text-muted">{c["manufacturing.partners"]}</p>
-          </div>
-        </div>
-        <Link
-          href="/manufacturing"
-          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-teal-700"
-        >
-          Read the manufacturing overview
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        <Stagger className="mt-8 grid gap-5 md:grid-cols-2" stagger={0.12}>
+          <StaggerItem className="h-full">
+            <div className="group lift h-full rounded-lg border border-line bg-white p-6 sm:p-8">
+              <Factory
+                className="icon-nudge h-7 w-7 text-teal-700"
+                aria-hidden="true"
+              />
+              <h3 className="mt-4 text-xl">In-house</h3>
+              <p className="mt-3 text-muted">{c["manufacturing.inhouse"]}</p>
+            </div>
+          </StaggerItem>
+          <StaggerItem className="h-full">
+            <div className="group lift h-full rounded-lg border border-line bg-white p-6 sm:p-8">
+              <Workflow
+                className="icon-nudge h-7 w-7 text-teal-700"
+                aria-hidden="true"
+              />
+              <h3 className="mt-4 text-xl">Verified partners</h3>
+              <p className="mt-3 text-muted">{c["manufacturing.partners"]}</p>
+            </div>
+          </StaggerItem>
+        </Stagger>
+        <Reveal delay={0.1}>
+          <Link
+            href="/manufacturing"
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors hover:text-teal-700"
+          >
+            Read the manufacturing overview
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </Reveal>
       </Section>
 
       {/* 06 Quality assurance */}
@@ -269,27 +255,32 @@ export default async function HomePage() {
           title="Inspection from material to shipment"
           lead="Five defined checkpoints between raw material and dispatch."
         />
-        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {QA_STEPS.map((s, i) => (
-            <li
-              key={s.title}
-              className="rounded-lg border border-line p-5"
-            >
-              <span className="sku inline-flex h-8 w-8 items-center justify-center rounded-md bg-navy text-sm font-bold text-white">
-                {i + 1}
-              </span>
-              <h3 className="mt-4 text-base">{s.title}</h3>
-              <p className="mt-2 text-sm text-muted">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-        <Link
-          href="/quality"
-          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-teal-700"
+        <Stagger
+          as="ol"
+          className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5"
+          stagger={0.09}
         >
-          See the QA process
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+          {QA_STEPS.map((s, i) => (
+            <StaggerItem as="li" key={s.title} className="h-full">
+              <div className="lift h-full rounded-lg border border-line bg-white p-5">
+                <span className="sku inline-flex h-8 w-8 items-center justify-center rounded-md bg-navy text-sm font-bold text-white">
+                  {i + 1}
+                </span>
+                <h3 className="mt-4 text-base">{s.title}</h3>
+                <p className="mt-2 text-sm text-muted">{s.text}</p>
+              </div>
+            </StaggerItem>
+          ))}
+        </Stagger>
+        <Reveal delay={0.1}>
+          <Link
+            href="/quality"
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors hover:text-teal-700"
+          >
+            See the QA process
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </Reveal>
       </Section>
 
       {/* 07 OEM & private label */}
@@ -300,22 +291,30 @@ export default async function HomePage() {
             title="Your specification, your label"
             lead={c["oem.intro"]}
           />
-          <ButtonLink href="/oem" variant="outline">
-            OEM &amp; private label details
-          </ButtonLink>
+          <Reveal variant="fadeIn" delay={0.15}>
+            <ButtonLink href="/oem" variant="outline">
+              OEM &amp; private label details
+            </ButtonLink>
+          </Reveal>
         </div>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger
+          as="ul"
+          className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          stagger={0.08}
+        >
           {oemItems.map(({ icon: Icon, title, text }) => (
-            <li
-              key={title}
-              className="rounded-lg border border-line bg-white p-5"
-            >
-              <Icon className="h-6 w-6 text-teal-700" aria-hidden="true" />
-              <h3 className="mt-4 text-base">{title}</h3>
-              <p className="mt-2 text-sm text-muted">{text}</p>
-            </li>
+            <StaggerItem as="li" key={title} className="h-full">
+              <div className="group lift h-full rounded-lg border border-line bg-white p-5">
+                <Icon
+                  className="icon-nudge h-6 w-6 text-teal-700"
+                  aria-hidden="true"
+                />
+                <h3 className="mt-4 text-base">{title}</h3>
+                <p className="mt-2 text-sm text-muted">{text}</p>
+              </div>
+            </StaggerItem>
           ))}
-        </ul>
+        </Stagger>
       </Section>
 
       {/* 08 Why High Health Global */}
@@ -324,15 +323,24 @@ export default async function HomePage() {
           eyebrow="Why High Health Global"
           title="What you can verify with us"
         />
-        <ul className="mt-8 grid gap-5 md:grid-cols-3">
+        <Stagger
+          as="ul"
+          className="mt-8 grid gap-5 md:grid-cols-3"
+          stagger={0.1}
+        >
           {whyItems.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="border-t-2 border-teal pt-5">
-              <Icon className="h-6 w-6 text-navy" aria-hidden="true" />
-              <h3 className="mt-3 text-lg">{title}</h3>
-              <p className="mt-2 text-muted">{text}</p>
-            </li>
+            <StaggerItem as="li" key={title}>
+              <div className="border-t-2 border-teal pt-5">
+                <Icon
+                  className="icon-nudge h-6 w-6 text-navy"
+                  aria-hidden="true"
+                />
+                <h3 className="mt-3 text-lg">{title}</h3>
+                <p className="mt-2 text-muted">{text}</p>
+              </div>
+            </StaggerItem>
           ))}
-        </ul>
+        </Stagger>
       </Section>
 
       {/* 09 Order & export workflow */}
@@ -341,30 +349,40 @@ export default async function HomePage() {
           eyebrow="Order & export workflow"
           title="From enquiry to dispatch"
         />
-        <ol className="mt-10 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger
+          as="ol"
+          className="mt-10 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4"
+          stagger={0.1}
+        >
           {PROCESS_STEPS.map((s, i) => (
-            <li key={s.title} className="relative">
+            <StaggerItem as="li" key={s.title} className="relative">
               <div className="flex items-center gap-3">
                 <span className="sku inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-teal bg-white text-sm font-bold text-navy">
                   {i + 1}
                 </span>
-                <span className="hidden h-px flex-1 bg-line lg:block" />
+                {i < PROCESS_STEPS.length - 1 ? (
+                  <DrawLine className="hidden h-px flex-1 bg-line lg:block" />
+                ) : (
+                  <span className="hidden h-px flex-1 lg:block" />
+                )}
               </div>
               <h3 className="mt-3 text-base">
                 {s.title}
                 {"footnote" in s ? <span aria-hidden="true">*</span> : null}
               </h3>
               <p className="mt-1 text-sm text-muted">{s.text}</p>
-            </li>
+            </StaggerItem>
           ))}
-        </ol>
-        <p className="mt-8 text-sm text-muted">* {SAMPLING_FOOTNOTE}</p>
+        </Stagger>
+        <Reveal delay={0.15}>
+          <p className="mt-8 text-sm text-muted">* {SAMPLING_FOOTNOTE}</p>
+        </Reveal>
       </Section>
 
       {/* 10 Final quotation CTA */}
       <section className="bg-navy py-14 text-white sm:py-20">
         <Container className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
+          <Reveal className="max-w-2xl">
             <h2 className="text-2xl !text-white sm:text-3xl">
               Ready to request a quotation?
             </h2>
@@ -372,8 +390,12 @@ export default async function HomePage() {
               Submit your product list through the RFQ basket, or send custom
               drawings and specifications for an OEM enquiry.
             </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
+          </Reveal>
+          <Reveal
+            variant="fadeIn"
+            delay={0.12}
+            className="flex flex-wrap gap-3"
+          >
             <ButtonLink href="/rfq" size="lg">
               <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
               Submit an RFQ
@@ -382,7 +404,7 @@ export default async function HomePage() {
               <ScanSearch className="h-5 w-5" aria-hidden="true" />
               Upload custom specifications
             </ButtonLink>
-          </div>
+          </Reveal>
         </Container>
       </section>
     </>

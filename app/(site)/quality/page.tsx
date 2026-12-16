@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Section, PageHeader } from "@/components/ui/layout";
 import { CtaBand } from "@/components/cta-band";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { getContent, getDownloads, getSettings } from "@/lib/data";
 import { QA_STEPS } from "@/lib/site";
 import { FileText } from "lucide-react";
@@ -30,52 +31,64 @@ export default async function QualityPage() {
         lead={c["quality.intro"]}
       />
       <Section>
-        <ol className="space-y-4">
+        <Stagger as="ol" className="space-y-4" stagger={0.08}>
           {QA_STEPS.map((s, i) => (
-            <li
-              key={s.title}
-              className="grid gap-4 rounded-lg border border-line p-5 sm:grid-cols-[3rem_1fr] sm:p-6"
-            >
-              <span className="sku inline-flex h-10 w-10 items-center justify-center rounded-md bg-navy text-lg font-bold text-white">
-                {i + 1}
-              </span>
-              <div>
-                <h2 className="text-lg">{s.title}</h2>
-                <p className="mt-1 text-muted">{s.text}</p>
+            <StaggerItem as="li" key={s.title}>
+              <div className="lift grid gap-4 rounded-lg border border-line p-5 sm:grid-cols-[3rem_1fr] sm:p-6">
+                <span className="sku inline-flex h-10 w-10 items-center justify-center rounded-md bg-navy text-lg font-bold text-white">
+                  {i + 1}
+                </span>
+                <div>
+                  <h2 className="text-lg">{s.title}</h2>
+                  <p className="mt-1 text-muted">{s.text}</p>
+                </div>
               </div>
-            </li>
+            </StaggerItem>
           ))}
-        </ol>
+        </Stagger>
       </Section>
       <Section tone="grey" id="documents" className="scroll-mt-20">
-        <h2 className="text-2xl">Quality documents</h2>
-        <p className="mt-3 max-w-3xl text-muted">{c["quality.documents"]}</p>
+        <Reveal>
+          <h2 className="text-2xl">Quality documents</h2>
+          <p className="mt-3 max-w-3xl text-muted">{c["quality.documents"]}</p>
+        </Reveal>
         {settings.certificationsPublished && settings.certificationsNote ? (
-          <div className="mt-5 max-w-3xl rounded-lg border border-line bg-white p-5 whitespace-pre-line text-ink">
-            {settings.certificationsNote}
-          </div>
+          <Reveal delay={0.08}>
+            <div className="mt-5 max-w-3xl rounded-lg border border-line bg-white p-5 whitespace-pre-line text-ink">
+              {settings.certificationsNote}
+            </div>
+          </Reveal>
         ) : null}
         {docs.length ? (
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          <Stagger
+            as="ul"
+            className="mt-6 grid gap-3 sm:grid-cols-2"
+            stagger={0.07}
+          >
             {docs.map((d) => (
-              <li key={d.id}>
+              <StaggerItem as="li" key={d.id}>
                 <a
                   href={d.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 rounded-md border border-line bg-white p-4 font-semibold text-navy hover:border-navy/40"
+                  className="lift flex items-center gap-3 rounded-md border border-line bg-white p-4 font-semibold text-navy"
                 >
-                  <FileText className="h-5 w-5 text-teal-700" aria-hidden="true" />
+                  <FileText
+                    className="icon-nudge h-5 w-5 text-teal-700"
+                    aria-hidden="true"
+                  />
                   {d.title}
                 </a>
-              </li>
+              </StaggerItem>
             ))}
-          </ul>
+          </Stagger>
         ) : (
-          <p className="mt-5 rounded-md border border-dashed border-line bg-white p-5 text-sm text-muted">
-            No quality documents are published yet. Approved documents will be
-            listed here.
-          </p>
+          <Reveal delay={0.1}>
+            <p className="mt-5 rounded-md border border-dashed border-line bg-white p-5 text-sm text-muted">
+              No quality documents are published yet. Approved documents will be
+              listed here.
+            </p>
+          </Reveal>
         )}
       </Section>
       <CtaBand />

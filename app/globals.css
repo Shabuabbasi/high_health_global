@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
+/* Class-based dark mode (manual toggle). Light mode stays navy/teal. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* High Health Global design tokens.
-   Navy #0B2850 / Teal #12A9BE / White / Light grey #F3F6F9 */
+   Light: Navy #0B2850 / Teal #12A9BE / White / Light grey #F3F6F9
+   Dark:  Black / Gold #D4AF37 / Warm cream ink */
 @theme {
   --color-navy: #0b2850;
   --color-navy-900: #071c3a;
@@ -21,6 +25,8 @@
   --color-line: #dce3ea;
   --color-ink: #0b2850;
   --color-muted: #475569;
+  --color-page: #ffffff;
+  --color-elevated: #ffffff;
 
   --color-danger: #b42318;
   --color-danger-50: #fef3f2;
@@ -31,6 +37,44 @@
     "Segoe UI", Roboto, sans-serif;
 
   --breakpoint-xs: 30rem;
+
+  /* Motion tokens (mirrors components/motion/tokens.ts) */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@layer theme {
+  :root,
+  :host {
+    @variant dark {
+      --color-navy: #0a0a0a;
+      --color-navy-900: #000000;
+      --color-navy-800: #0a0a0a;
+      --color-navy-700: #1a1510;
+      --color-navy-600: #2a2418;
+      --color-navy-100: #e8dcc0;
+      --color-navy-50: #1a1814;
+
+      /* Accent becomes gold */
+      --color-teal: #d4af37;
+      --color-teal-700: #c4a035;
+      --color-teal-600: #b8962e;
+      --color-teal-100: #3d3420;
+      --color-teal-50: #1f1a0f;
+
+      --color-surface: #141414;
+      --color-line: #2c2c2c;
+      --color-ink: #f5f0e6;
+      --color-muted: #a89f8f;
+      --color-page: #0a0a0a;
+      --color-elevated: #1a1a1a;
+
+      --color-danger: #f97066;
+      --color-danger-50: #2a1210;
+      --color-ok: #47cd89;
+      --color-ok-50: #0f2418;
+    }
+  }
 }
 
 @layer base {
@@ -40,20 +84,23 @@
   }
 
   body {
-    background: #fff;
+    background: var(--color-page);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    transition:
+      background-color 220ms ease,
+      color 220ms ease;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    color: var(--color-navy);
+    color: var(--color-ink);
     font-weight: 700;
     letter-spacing: -0.015em;
     line-height: 1.2;
@@ -66,17 +113,294 @@
 
   ::selection {
     background: var(--color-teal-100);
-    color: var(--color-navy);
+    color: var(--color-ink);
   }
 
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
     }
-    * {
+    *,
+    *::before,
+    *::after {
       transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
     }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Motion
+ *
+ * First-viewport entrances, route transitions and hover feedback are
+ * pure CSS: they run before hydration (no invisible hero while JS loads),
+ * stay on the compositor, and need no client components. Scroll reveals,
+ * counters, nav, drawer and forms are driven by Motion (components/motion).
+ * Hover/press effects use the individual `translate` / `scale` properties
+ * so they compose with the inline `transform` Motion writes.
+ * ------------------------------------------------------------------ */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes word-rise {
+  from {
+    translate: 0 108%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0.4;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes clip-reveal {
+  from {
+    clip-path: inset(0 0 24% 0 round 0.75rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0.75rem);
+  }
+}
+
+@keyframes photo-settle {
+  from {
+    scale: 1.1;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    translate: 1.25rem 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@layer components {
+  /* Staggered hero / page-header entrance. Set --i per element. */
+  .enter {
+    animation: rise-in 650ms var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms + 60ms);
+  }
+
+  /* Masked word rise for headlines (see SplitHeadline). */
+  .word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+  .word > span {
+    display: inline-block;
+    animation: word-rise 750ms var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms + 80ms);
+  }
+
+  .reveal-clip {
+    animation: clip-reveal 900ms var(--ease-out-soft) 120ms backwards;
+  }
+  .hero-photo {
+    animation: photo-settle 1400ms var(--ease-out-soft) backwards;
+  }
+
+  /* Route transition: the (site) template fades/slides content in.
+     "backwards" only, so no transform persists once finished. */
+  .page-enter {
+    animation: page-in 300ms var(--ease-out-soft) backwards;
+  }
+
+  .pop-in {
+    animation: pop-in 420ms var(--ease-out-soft) 900ms backwards;
+  }
+
+  .dialog-pop[open] {
+    animation: dialog-in 220ms var(--ease-out-soft);
+  }
+  .dialog-pop[open]::backdrop {
+    animation: backdrop-in 220ms ease-out;
+  }
+
+  .drawer-slide[open] {
+    animation: drawer-in 280ms var(--ease-out-soft);
+  }
+  .drawer-slide[open]::backdrop {
+    animation: backdrop-in 240ms ease-out;
+  }
+
+  /* Interactive surfaces */
+  .lift {
+    transition:
+      translate 240ms var(--ease-out-soft),
+      box-shadow 240ms var(--ease-out-soft),
+      border-color 200ms ease-out,
+      background-color 200ms ease-out;
+  }
+
+  .img-zoom img {
+    transition: scale 600ms var(--ease-out-soft);
+  }
+
+  .link-slide {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 1px;
+    transition: background-size 260ms var(--ease-out-soft);
+  }
+
+  svg.lucide-arrow-right {
+    transition: translate 220ms var(--ease-out-soft);
+  }
+
+  /* Secondary action: icons ease up slightly when their card is hovered. */
+  .icon-nudge {
+    transition: translate 240ms var(--ease-out-soft);
+  }
+
+  /* Form controls: soft border + ring settle on focus. */
+  .field-focus {
+    transition:
+      border-color 180ms ease-out,
+      box-shadow 180ms ease-out,
+      background-color 180ms ease-out;
+  }
+  .field-focus:focus,
+  .field-focus:focus-visible {
+    border-color: var(--color-teal);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-teal) 28%, transparent);
+  }
+  .field-focus[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 18%, transparent);
+  }
+}
+
+/* Dark mode: readable text that used navy-as-ink on light cards */
+@layer utilities {
+  .dark .text-navy {
+    color: var(--color-ink);
+  }
+  .dark .bg-white {
+    background-color: var(--color-elevated);
+  }
+  .dark .bg-white\/95 {
+    background-color: color-mix(in srgb, var(--color-page) 95%, transparent);
+  }
+  .dark .bg-white\/85 {
+    background-color: color-mix(in srgb, var(--color-page) 85%, transparent);
+  }
+  .dark .bg-white\/50 {
+    background-color: color-mix(in srgb, var(--color-elevated) 50%, transparent);
+  }
+  .dark .hover\:bg-white:hover {
+    background-color: var(--color-elevated);
+  }
+  .dark .supports-\[backdrop-filter\]\:bg-white\/85 {
+    background-color: color-mix(in srgb, var(--color-page) 85%, transparent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    translate: 0 -3px;
+    box-shadow: 0 16px 32px -20px color-mix(in srgb, var(--color-ink) 35%, transparent);
+    border-color: color-mix(in srgb, var(--color-teal) 45%, transparent);
+  }
+  .dark .lift:hover {
+    box-shadow: 0 16px 32px -18px rgb(212 175 55 / 0.28);
+  }
+  .group:hover .img-zoom img,
+  .img-zoom:hover img {
+    scale: 1.05;
+  }
+  .link-slide:hover,
+  .group:hover .link-slide {
+    background-size: 100% 1px;
+  }
+  :is(a, button, .group):hover svg.lucide-arrow-right {
+    translate: 3px 0;
+  }
+  .group:hover .icon-nudge {
+    translate: 0 -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .word > span,
+  .reveal-clip,
+  .hero-photo,
+  .page-enter,
+  .pop-in,
+  .dialog-pop[open],
+  .drawer-slide[open] {
+    animation: none !important;
+  }
+  .lift:hover,
+  .group:hover .img-zoom img,
+  .group:hover .icon-nudge,
+  :is(a, button, .group):hover svg.lucide-arrow-right {
+    translate: none !important;
+    scale: none !important;
   }
 }
 

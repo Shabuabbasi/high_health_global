@@ -45,7 +45,7 @@ export default async function SiteLayout({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with High Health Global on WhatsApp"
-          className="no-print fixed bottom-4 left-4 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white shadow-lg transition-colors hover:bg-navy-700"
+          className="no-print pop-in fixed bottom-4 left-4 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white shadow-lg transition-[background-color,box-shadow,translate,scale] duration-200 ease-out-soft hover:bg-navy-700 hover:shadow-xl motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95"
         >
           <MessageCircle className="h-6 w-6" aria-hidden="true" />
         </a>

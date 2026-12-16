@@ -1,10 +1,13 @@
 "use client";
 
 import { useId } from "react";
+import * as m from "motion/react-m";
+import { AnimatePresence } from "motion/react";
+import { duration, ease } from "@/components/motion/tokens";
 import { cn } from "@/lib/utils";
 
 const control =
-  "block w-full rounded-md border border-line bg-white px-3 text-[0.9375rem] text-ink placeholder:text-slate-400 transition-colors hover:border-navy/40 focus:border-teal focus:outline-2 focus:outline-teal/40 disabled:bg-surface aria-[invalid=true]:border-danger";
+  "field-focus block w-full rounded-md border border-line bg-white px-3 text-[0.9375rem] text-ink placeholder:text-slate-400 hover:border-navy/40 focus:outline-none disabled:bg-surface";
 
 type FieldShellProps = {
   label: string;
@@ -46,15 +49,21 @@ export function FieldShell({
       {hint && !error ? (
         <p className="mt-1.5 text-xs text-muted">{hint}</p>
       ) : null}
-      {error ? (
-        <p
-          id={`${htmlFor}-error`}
-          role="alert"
-          className="mt-1.5 text-sm font-medium text-danger"
-        >
-          {error}
-        </p>
-      ) : null}
+      <AnimatePresence>
+        {error ? (
+          <m.p
+            id={`${htmlFor}-error`}
+            role="alert"
+            initial={{ opacity: 0, y: -4, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: "auto" }}
+            exit={{ opacity: 0, y: -2, height: 0 }}
+            transition={{ duration: duration.fast, ease: ease.out }}
+            className="mt-1.5 overflow-hidden text-sm font-medium text-danger"
+          >
+            {error}
+          </m.p>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

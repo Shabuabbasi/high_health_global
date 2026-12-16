@@ -5,17 +5,23 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 40 40"
-      className={cn("h-9 w-9 shrink-0", className)}
+      className={cn("h-9 w-9 shrink-0 text-navy", className)}
       aria-hidden="true"
     >
-      <rect width="40" height="40" rx="8" fill="#0B2850" />
+      <rect width="40" height="40" rx="8" fill="currentColor" />
       <path
         d="M20 9v22M9 20h22"
-        stroke="#12A9BE"
+        stroke="var(--color-teal)"
         strokeWidth="5"
         strokeLinecap="square"
       />
-      <rect x="16" y="16" width="8" height="8" fill="#0B2850" />
+      <rect
+        x="16"
+        y="16"
+        width="8"
+        height="8"
+        fill="var(--color-page)"
+      />
     </svg>
   );
 }
@@ -29,7 +35,7 @@ export function Logo({
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogoMark />
+      <LogoMark className={inverse ? "text-white" : undefined} />
       <span className="flex flex-col leading-none">
         <span
           className={cn(

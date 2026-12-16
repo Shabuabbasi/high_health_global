@@ -9,6 +9,7 @@ import { SpecTable } from "@/components/catalogue/spec-table";
 import { artKindFor } from "@/components/catalogue/instrument-art";
 import { ProductCard } from "@/components/catalogue/product-card";
 import { ProductRfqPanel } from "@/components/rfq/add-to-rfq";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/json-ld";
 import { getCatalogueImage } from "@/lib/product-images";
 import {
@@ -113,7 +114,11 @@ export default async function ProductPage({ params }: Props) {
       />
 
       <Container className="py-8 sm:py-12">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted">
+        <nav
+          aria-label="Breadcrumb"
+          className="enter text-sm text-muted"
+          style={{ "--i": 0 } as React.CSSProperties}
+        >
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
               <Link href="/products" className="hover:text-navy hover:underline">
@@ -137,20 +142,26 @@ export default async function ProductPage({ params }: Props) {
         </nav>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
-          <ProductGallery
-            title={p.title}
-            images={galleryImages}
-            fallbackKind={artKindFor(p.title, p.category?.slug)}
-          />
+          <div
+            className="enter reveal-clip"
+            style={{ "--i": 1 } as React.CSSProperties}
+          >
+            <ProductGallery
+              title={p.title}
+              images={galleryImages}
+              fallbackKind={artKindFor(p.title, p.category?.slug)}
+            />
+          </div>
 
-          <div>
+          <div className="enter" style={{ "--i": 2 } as React.CSSProperties}>
             <div className="flex flex-wrap gap-2">
               <Badge tone="teal">{p.department.name}</Badge>
               {p.category ? <Badge>{p.category.name}</Badge> : null}
             </div>
             <h1 className="mt-3 text-3xl sm:text-4xl">{p.title}</h1>
             <p className="sku mt-2 text-lg text-muted">
-              Article code: <span className="font-semibold text-navy">{p.sku}</span>
+              Article code:{" "}
+              <span className="font-semibold text-navy">{p.sku}</span>
             </p>
             {p.summary ? <p className="mt-5 text-muted">{p.summary}</p> : null}
 
@@ -182,7 +193,7 @@ export default async function ProductPage({ params }: Props) {
         </div>
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
-          <div>
+          <Reveal>
             <h2 className="text-xl">Technical specifications</h2>
             <div className="mt-4">
               <SpecTable product={p} />
@@ -193,17 +204,17 @@ export default async function ProductPage({ params }: Props) {
                 have been verified. Request them with your quotation.
               </p>
             ) : null}
-          </div>
+          </Reveal>
           <div className="space-y-8">
             {p.description ? (
-              <div>
+              <Reveal delay={0.08}>
                 <h2 className="text-xl">Description</h2>
                 <p className="mt-3 whitespace-pre-line text-muted">
                   {p.description}
                 </p>
-              </div>
+              </Reveal>
             ) : null}
-            <div>
+            <Reveal delay={0.12}>
               <h2 className="text-xl">Downloads</h2>
               <ul className="mt-3 space-y-2">
                 {p.downloads.map((d) => (
@@ -212,9 +223,12 @@ export default async function ProductPage({ params }: Props) {
                       href={d.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-3 rounded-md border border-line p-3 text-sm font-semibold text-navy hover:bg-surface"
+                      className="lift flex items-center gap-3 rounded-md border border-line p-3 text-sm font-semibold text-navy"
                     >
-                      <FileText className="h-5 w-5 text-teal-700" aria-hidden="true" />
+                      <FileText
+                        className="h-5 w-5 text-teal-700"
+                        aria-hidden="true"
+                      />
                       <span className="flex-1">{d.title}</span>
                       {d.size ? (
                         <span className="text-xs font-normal text-muted">
@@ -229,25 +243,35 @@ export default async function ProductPage({ params }: Props) {
                   <Link
                     href={`${base}/spec-sheet`}
                     target="_blank"
-                    className="flex items-center gap-3 rounded-md border border-line p-3 text-sm font-semibold text-navy hover:bg-surface"
+                    className="lift flex items-center gap-3 rounded-md border border-line p-3 text-sm font-semibold text-navy"
                   >
-                    <Printer className="h-5 w-5 text-teal-700" aria-hidden="true" />
+                    <Printer
+                      className="h-5 w-5 text-teal-700"
+                      aria-hidden="true"
+                    />
                     <span className="flex-1">Printable spec sheet</span>
                   </Link>
                 </li>
               </ul>
-            </div>
+            </Reveal>
           </div>
         </div>
 
         {related.length ? (
           <div className="mt-16">
-            <h2 className="text-xl">Related instruments</h2>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <Reveal>
+              <h2 className="text-xl">Related instruments</h2>
+            </Reveal>
+            <Stagger
+              className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+              stagger={0.07}
+            >
               {related.map((r) => (
-                <ProductCard key={r.id} product={r} />
+                <StaggerItem key={r.id} className="h-full">
+                  <ProductCard product={r} />
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </div>
         ) : null}
       </Container>

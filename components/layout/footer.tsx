@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/layout";
+import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import { getSettings, whatsappLink } from "@/lib/data";
 import { SITE } from "@/lib/site";
 
@@ -42,8 +43,8 @@ export async function SiteFooter() {
   return (
     <footer className="no-print bg-navy text-navy-100">
       <Container className="py-14">
-        <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
-          <div>
+        <Stagger className="grid gap-10 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+          <StaggerItem>
             <Logo inverse />
             <p className="mt-4 max-w-sm text-sm text-navy-100">
               {SITE.descriptor}. {SITE.tagline}
@@ -91,24 +92,26 @@ export async function SiteFooter() {
                 <li className="max-w-xs whitespace-pre-line">{s.address}</li>
               ) : null}
             </ul>
-          </div>
+          </StaggerItem>
           {cols.map((c) => (
-            <nav key={c.title} aria-label={c.title}>
+            <StaggerItem key={c.title}>
+            <nav aria-label={c.title}>
               <h2 className="text-sm font-semibold tracking-wide text-white">
                 {c.title}
               </h2>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {c.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="hover:text-white">
+                    <Link href={l.href} className="link-slide pb-0.5 transition-colors hover:text-white">
                       {l.label}
                     </Link>
                   </li>
                 ))}
               </ul>
             </nav>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
         <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-navy-100 sm:flex-row sm:justify-between">
           <p>
             &copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.

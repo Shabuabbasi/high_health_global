@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import * as m from "motion/react-m";
+import { AnimatePresence } from "motion/react";
 import { Check, Minus, Plus } from "lucide-react";
 import { basket, useBasket } from "@/lib/basket-store";
 import { buttonClass } from "@/components/ui/button";
+import { duration, ease, spring } from "@/components/motion/tokens";
 import { cn } from "@/lib/utils";
 
 type ProductRef = {
@@ -44,17 +47,28 @@ export function AddToRfqButton({
         className,
       )}
     >
-      {inBasket ? (
-        <>
-          <Check className="h-4 w-4 text-teal-700" aria-hidden="true" />
-          In RFQ basket
-        </>
-      ) : (
-        <>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Add to RFQ
-        </>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        <m.span
+          key={inBasket ? "in" : "out"}
+          className="inline-flex items-center gap-2"
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: duration.micro, ease: ease.out }}
+        >
+          {inBasket ? (
+            <>
+              <Check className="h-4 w-4 text-teal-700" aria-hidden="true" />
+              In RFQ basket
+            </>
+          ) : (
+            <>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add to RFQ
+            </>
+          )}
+        </m.span>
+      </AnimatePresence>
     </button>
   );
 }
@@ -80,7 +94,7 @@ export function ProductRfqPanel({ product }: { product: ProductRef }) {
               type="button"
               aria-label="Decrease quantity"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
-              className="px-3 text-navy hover:bg-surface"
+              className="px-3 text-navy transition-colors hover:bg-surface"
             >
               <Minus className="h-4 w-4" />
             </button>
@@ -95,13 +109,13 @@ export function ProductRfqPanel({ product }: { product: ProductRef }) {
                 const n = parseInt(e.target.value, 10);
                 setQty(Number.isFinite(n) && n > 0 ? Math.min(n, 1_000_000) : 1);
               }}
-              className="w-20 border-x border-line text-center text-[0.9375rem] font-semibold tabular-nums outline-none focus:bg-teal-50"
+              className="field-focus w-20 border-x border-line text-center text-[0.9375rem] font-semibold tabular-nums outline-none focus:bg-teal-50"
             />
             <button
               type="button"
               aria-label="Increase quantity"
               onClick={() => setQty((q) => Math.min(1_000_000, q + 1))}
-              className="px-3 text-navy hover:bg-surface"
+              className="px-3 text-navy transition-colors hover:bg-surface"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -117,19 +131,28 @@ export function ProductRfqPanel({ product }: { product: ProductRef }) {
         </button>
       </div>
       <p aria-live="polite" className="min-h-5 text-sm text-teal-700">
-        {inBasket ? (
-          <>
-            <Check className="mr-1 inline h-4 w-4" aria-hidden="true" />
-            In your RFQ basket.{" "}
-            <button
-              type="button"
-              onClick={() => basket.openDrawer()}
-              className="font-semibold underline underline-offset-2"
+        <AnimatePresence>
+          {inBasket ? (
+            <m.span
+              key="in-basket"
+              className="inline-flex items-center"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ ...spring.pop }}
             >
-              Review basket
-            </button>
-          </>
-        ) : null}
+              <Check className="mr-1 inline h-4 w-4" aria-hidden="true" />
+              In your RFQ basket.{" "}
+              <button
+                type="button"
+                onClick={() => basket.openDrawer()}
+                className="ml-1 font-semibold underline underline-offset-2"
+              >
+                Review basket
+              </button>
+            </m.span>
+          ) : null}
+        </AnimatePresence>
       </p>
     </div>
   );

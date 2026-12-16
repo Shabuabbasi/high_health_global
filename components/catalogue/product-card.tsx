@@ -51,8 +51,8 @@ export function ProductCard({
     catalogueImage ??
     product.image;
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white transition-colors duration-150 hover:border-navy/40">
-      <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
+    <article className="group lift flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white">
+      <Link href={href} tabIndex={-1} aria-hidden="true" className="img-zoom block">
         <ProductVisual
           title={product.title}
           categorySlug={product.category?.slug}
@@ -67,7 +67,7 @@ export function ProductCard({
           {product.category ? ` / ${product.category.name}` : ""}
         </p>
         <h3 className="mt-1 text-base leading-snug">
-          <Link href={href} className="hover:underline">
+          <Link href={href} className="link-slide hover:text-teal-700">
             {product.title}
           </Link>
         </h3>
@@ -75,7 +75,7 @@ export function ProductCard({
         <div className="mt-auto flex items-center justify-between gap-2 pt-4">
           <Link
             href={href}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-navy hover:text-teal-700"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-navy transition-colors hover:text-teal-700"
           >
             View specifications
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

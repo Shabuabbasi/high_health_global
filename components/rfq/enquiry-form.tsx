@@ -4,9 +4,12 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Loader2, Minus, Paperclip, Plus, Trash2 } from "lucide-react";
+import { Loader2, Minus, Paperclip, Plus, Trash2 } from "lucide-react";
+import * as m from "motion/react-m";
 import { Input, Select, Textarea } from "@/components/ui/fields";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { AnimatedCheck } from "@/components/motion/animated-check";
+import { duration, ease, spring } from "@/components/motion/tokens";
 import { basket, useBasket } from "@/lib/basket-store";
 import { COUNTRIES } from "@/lib/countries";
 import {
@@ -145,28 +148,46 @@ export function EnquiryForm({
 
   if (done) {
     return (
-      <div
+      <m.div
         role="status"
+        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ ...spring.soft }}
         className="rounded-lg border border-teal-100 bg-teal-50 p-6 sm:p-8"
       >
-        <CheckCircle2 className="h-8 w-8 text-teal-700" aria-hidden="true" />
-        <h2 className="mt-3 text-2xl">
+        <AnimatedCheck className="h-8 w-8 text-teal-700" />
+        <m.h2
+          className="mt-3 text-2xl"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: duration.base, delay: 0.35, ease: ease.out }}
+        >
           {kind === "CONTACT" ? "Message received" : "Request received"}
-        </h2>
-        <p className="mt-2 text-muted">
+        </m.h2>
+        <m.p
+          className="mt-2 text-muted"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: duration.base, delay: 0.45, ease: ease.out }}
+        >
           Your reference is{" "}
           <span className="sku font-bold text-navy">{done.reference}</span>.{" "}
           {done.emailed
             ? "A confirmation has been sent to your email address."
             : "Our team will review it and reply by email."}
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
+        </m.p>
+        <m.div
+          className="mt-5 flex flex-wrap gap-3"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: duration.base, delay: 0.55, ease: ease.out }}
+        >
           <ButtonLink href="/products">Continue browsing</ButtonLink>
           <ButtonLink href="/" variant="outline">
             Back to home
           </ButtonLink>
-        </div>
-      </div>
+        </m.div>
+      </m.div>
     );
   }
 
@@ -186,13 +207,16 @@ export function EnquiryForm({
       aria-describedby={formError ? id("form-error") : undefined}
     >
       {formError ? (
-        <div
+        <m.div
           id={id("form-error")}
           role="alert"
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: duration.fast, ease: ease.out }}
           className="rounded-md border border-danger/30 bg-danger-50 px-4 py-3 text-sm font-medium text-danger"
         >
           {formError}
-        </div>
+        </m.div>
       ) : null}
 
       {kind === "RFQ" ? (
