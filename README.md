@@ -2,7 +2,7 @@
 
 B2B website for a surgical and dental instruments manufacturer and exporter. It is quotation-led: there is no pricing or checkout. Buyers build an RFQ basket and submit one consolidated enquiry.
 
-Stack: Next.js 16 (App Router), React 19, Tailwind 4, Prisma 6 + PostgreSQL (Neon), Zod, Resend, jose + bcryptjs, sharp.
+Stack: Next.js 16 (App Router), React 19, Tailwind 4, Prisma 6 + PostgreSQL (Neon), Zod, Nodemailer, jose + bcryptjs, sharp.
 
 ## Run locally
 
@@ -30,12 +30,12 @@ See `.env.example`. Key ones:
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for sitemap, metadata, JSON-LD |
 | `SESSION_SECRET` | 32+ random chars; signs admin sessions |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seeded super admin |
-| `RESEND_API_KEY`, `EMAIL_FROM`, `RFQ_TO_EMAIL` | RFQ emails (sales notification + buyer confirmation). Without a key, enquiries are stored and flagged `SKIPPED`. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `RFQ_TO_EMAIL` | Gmail SMTP settings for RFQ sales notifications and buyer confirmations. Without SMTP credentials, enquiries are stored and flagged `SKIPPED`. |
 | `NEXT_PUBLIC_GA_ID` | GA4 measurement ID (optional) |
 | `NEXT_PUBLIC_GSC_VERIFICATION` | Search Console verification token (optional) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile CAPTCHA (optional; honeypot, time trap and rate limit are always on) |
 
-Resend requires a verified sending domain (SPF and DKIM records) before `EMAIL_FROM` on your domain will deliver.
+For Gmail, use `smtp.gmail.com` on port `465` (SSL) or `587` (STARTTLS). Create a Google App Password with 2-Step Verification enabled and set `EMAIL_FROM` to the authenticated address or an authorized alias.
 
 ## Content management
 

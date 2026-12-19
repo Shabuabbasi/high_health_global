@@ -1,5 +1,6 @@
 import "server-only";
-import { Resend } from "resend";
+import { createTransport } from "nodemailer";
+import type { SentMessageInfo } from "nodemailer";
 import { BUYER_TYPES, BUYER_CTA, SITE, type BuyerType } from "@/lib/site";
 
 export type EmailItem = {
@@ -156,44 +157,74 @@ export async function sendEnquiryEmails(
   attachments: { filename: string; content: Buffer }[],
   to: string,
 ): Promise<SendResult> {
-  const key = process.env.RESEND_API_KEY;
+  const host = process.env.SMTP_HOST || "smtp.gmail.com";
+  const port = Number(process.env.SMTP_PORT || "465");
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
   const from = process.env.EMAIL_FROM;
-  if (!key || !from || !to) {
+  if (!user || !pass || !from || !to) {
     console.warn(
-      "[email] RESEND_API_KEY / EMAIL_FROM / recipient missing: enquiry stored, emails skipped.",
+      "[email] SMTP_USER / SMTP_PASS / EMAIL_FROM / recipient missing: enquiry stored, emails skipped.",
     );
     return "SKIPPED";
   }
-  const resend = new Resend(key);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    console.error("[email] Invalid SMTP_PORT; enquiry stored, emails not sent.");
+    return "FAILED";
+  }
+
   const sales = salesEmail(data, attachments.map((a) => a.filename));
   const buyer = buyerEmail(data);
 
   try {
-    const [s, b] = await Promise.all([
-      resend.emails.send({
+    const transporter = createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user, pass },
+    });
+    const results = await Promise.allSettled([
+      transporter.sendMail({
         from,
-        to: [to],
+        to,
         replyTo: data.email,
         subject: sales.subject,
         html: sales.html,
         text: sales.text,
         attachments,
       }),
-      resend.emails.send({
+      transporter.sendMail({
         from,
-        to: [data.email],
+        to: data.email,
         replyTo: to,
         subject: buyer.subject,
         html: buyer.html,
         text: buyer.text,
       }),
     ]);
-    if (s.error) console.error("[email] sales notification failed", s.error);
-    if (b.error) console.error("[email] buyer acknowledgement failed", b.error);
-    // The sales notification is the critical one.
-    return s.error ? "FAILED" : "SENT";
+
+    const [salesResult, buyerResult] = results;
+    if (salesResult.status === "rejected") {
+      console.error("[email] sales notification failed", salesResult.reason);
+      return "FAILED";
+    }
+    if (!hasAcceptedRecipient(salesResult.value)) {
+      console.error("[email] sales notification was not accepted by the SMTP server.");
+      return "FAILED";
+    }
+
+    if (buyerResult.status === "rejected") {
+      console.error("[email] buyer acknowledgement failed", buyerResult.reason);
+    } else if (!hasAcceptedRecipient(buyerResult.value)) {
+      console.error("[email] buyer acknowledgement was not accepted by the SMTP server.");
+    }
+    return "SENT";
   } catch (err) {
-    console.error("[email] send threw", err);
+    console.error("[email] SMTP send threw", err);
     return "FAILED";
   }
+}
+
+function hasAcceptedRecipient(info: SentMessageInfo) {
+  return (info.accepted?.length ?? 0) > 0 && (info.rejected?.length ?? 0) === 0;
 }
